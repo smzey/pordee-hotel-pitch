@@ -1,0 +1,6 @@
+node_modules
+dist
+.vercel
+.DS_Store
+demo-assets/raw-video
+demo-assets/*.mp4
