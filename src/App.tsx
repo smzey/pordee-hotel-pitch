@@ -4,8 +4,6 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
-  Coffee,
-  Gift,
   RotateCcw,
   ShieldCheck,
   Sparkles,
@@ -61,39 +59,6 @@ const BREAKFAST_OPTIONS = [
   },
 ] as const;
 
-const ELEPHANT_FOODS = [
-  { id: 'banana', title: 'กล้วยสะเมิง', xp: 45 },
-  { id: 'sugarcane', title: 'อ้อยเชียงใหม่', xp: 60 },
-  { id: 'watermelon', title: 'แตงโมเหนือ', xp: 75 },
-] as const;
-
-const LOCAL_REWARDS = [
-  {
-    id: 'keychain',
-    title: 'พวงกุญแจช้างไม้แกะสลักเชียงใหม่ (Final)',
-    sub: 'Hand-Carved Local Woodcraft · Zero Plastic Souvenir',
-    costPoints: 200,
-    isFinal: true,
-    icon: Award,
-  },
-  {
-    id: 'coffee',
-    title: 'กาแฟดริปเชียงใหม่ฟรี 1 แก้ว',
-    sub: 'Local Chiang Mai Café · ~฿20 COGS',
-    costPoints: 100,
-    isFinal: false,
-    icon: Coffee,
-  },
-  {
-    id: 'direct',
-    title: 'ส่วนลดจองตรงรอบหน้า 10%',
-    sub: 'Direct Repeat Stay · Lower OTA Fee',
-    costPoints: 160,
-    isFinal: false,
-    icon: Gift,
-  },
-] as const;
-
 const DAY_MODES: Record<DayMode, { label: string; factor: number }> = {
   normal: { label: 'วันปกติ', factor: 1.0 },
   rainy: { label: 'วันฝนตก (-22%)', factor: 0.78 },
@@ -119,14 +84,10 @@ export default function App() {
   });
   const [guestSubmitted, setGuestSubmitted] = useState<boolean>(false);
 
-  // Step 2: Nong PorDee Elephant Companion (Daily Streak -> Wooden Elephant Keychain)
-  const [stayDayStreak, setStayDayStreak] = useState<number>(2);
-  const [elephantXp, setElephantXp] = useState<number>(85);
-  const [elephantPoints, setElephantPoints] = useState<number>(140);
-  const [feedTokens, setFeedTokens] = useState<number>(2);
-  const [happy, setHappy] = useState<boolean>(false);
-  const [lastXp, setLastXp] = useState<number | null>(null);
-  const [redeemedId, setRedeemedId] = useState<string | null>(null);
+  // Step 2: Simple Elephant Growth by Food-Selection Days + Wooden Keychain at Checkout
+  const [checkedDays, setCheckedDays] = useState<1 | 2 | 3>(2);
+  const [elephantBounce, setElephantBounce] = useState<boolean>(false);
+  const [keychainClaimed, setKeychainClaimed] = useState<boolean>(false);
 
   // Step 3: Hotel Kitchen & LINE
   const [dayMode, setDayMode] = useState<DayMode>('festival');
@@ -154,13 +115,6 @@ export default function App() {
     );
   }, [skippedAmenities]);
 
-  const elephantLevel: 1 | 2 | 3 = elephantXp >= 200 ? 3 : elephantXp >= 100 ? 2 : 1;
-  const levelLabel =
-    elephantLevel === 1
-      ? 'Lv.1 ลูกช้างพอดี'
-      : elephantLevel === 2
-        ? 'Lv.2 ช้างน้อยลายล้านนา'
-        : 'Lv.3 โตเต็มวัย · ปลดล็อกพวงกุญแจช้างไม้!';
 
   function toggleAmenity(id: string) {
     setSkippedAmenities((prev) =>
@@ -193,35 +147,16 @@ export default function App() {
 
   function handleConfirmDailyFood() {
     setGuestSubmitted(true);
-    setFeedTokens((t) => Math.max(t, 2));
-    setElephantPoints((p) => p + 35);
+    setCheckedDays((d) => (d < 3 ? ((d + 1) as 1 | 2 | 3) : 3));
+    setElephantBounce(true);
+    window.setTimeout(() => setElephantBounce(false), 750);
     setStep(2);
   }
 
-  function handleFeed(xpGain: number) {
-    if (feedTokens <= 0) return;
-    setFeedTokens((t) => t - 1);
-    setElephantXp((x) => Math.min(220, x + xpGain));
-    setElephantPoints((p) => p + xpGain);
-    setLastXp(xpGain);
-    setHappy(true);
-    window.setTimeout(() => setHappy(false), 850);
-  }
-
-  function handleSimulateNextDay() {
-    setStayDayStreak((d) => d + 1);
-    setFeedTokens((t) => t + 2);
-    setElephantXp((x) => Math.min(220, x + 70));
-    setElephantPoints((p) => p + 70);
-    setLastXp(70);
-    setHappy(true);
-    window.setTimeout(() => setHappy(false), 850);
-  }
-
-  function handleRedeem(id: string, cost: number) {
-    if (elephantPoints < cost) return;
-    setElephantPoints((p) => p - cost);
-    setRedeemedId(id);
+  function handleSelectGrowthDay(day: 1 | 2 | 3) {
+    setCheckedDays(day);
+    setElephantBounce(true);
+    window.setTimeout(() => setElephantBounce(false), 750);
   }
 
   function handleResetDemo() {
@@ -232,11 +167,8 @@ export default function App() {
     setFoodCategory('all');
     setDailyMeals({ 1: { 'khao-soi': 1, fruit: 1 }, 2: { eggs: 1, fruit: 1 }, 3: { skip: 1 } });
     setGuestSubmitted(false);
-    setStayDayStreak(2);
-    setElephantXp(85);
-    setElephantPoints(140);
-    setFeedTokens(2);
-    setRedeemedId(null);
+    setCheckedDays(2);
+    setKeychainClaimed(false);
     setDayMode('festival');
     setChefApproved(false);
     setLeftoverKg('1.6');
@@ -303,19 +235,19 @@ export default function App() {
         <nav className="stepper" aria-label="Pitch Steps">
           {(
             [
-              [1, 'Amenities & อาหารรายวัน'],
-              [2, 'เลี้ยงน้องพอดี & ช้างไม้'],
-              [3, 'ครัว & LINE OA'],
-              [4, 'C03 & 14-Day Pilot'],
+              [1, 1, 'Amenities & อาหารรายวัน'],
+              [2, 2, 'เลี้ยงน้องพอดี'],
+              [3, 3, 'ครัว & LINE OA'],
+              [4, 4, 'C03 & 14-Day Pilot'],
             ] as const
-          ).map(([num, label]) => (
+          ).map(([stepValue, displayNumber, label]) => (
             <button
-              key={num}
+              key={stepValue}
               type="button"
-              className={`step-btn ${step === num ? 'active' : ''}`}
-              onClick={() => setStep(num)}
+              className={`step-btn ${step === stepValue ? 'active' : ''}`}
+              onClick={() => setStep(stepValue)}
             >
-              <span className="step-num">{num}</span>
+              <span className="step-num">{displayNumber}</span>
               {label}
             </button>
           ))}
@@ -333,24 +265,31 @@ export default function App() {
                 เข้าพักเลือกอาหารวันต่อวัน
               </h2>
               <p className="hero-sub">
-                ออกแบบตามพฤติกรรมแขกจริง — <strong>ก่อนเข้าพัก</strong> ติ๊กงดพลาสติกรับส่วนลดทันที ·{' '}
-                <strong>ระหว่างเข้าพัก (พักหลายคืน)</strong> ค่อยแตะเลือกอาหารเช้าวันต่อวัน ป้อนน้องพอดีทุกคืน
+                ออกแบบเพื่อทดสอบตัวเลือกก่อนเข้าพักและการวางแผนครัว — <strong>ก่อนเข้าพัก</strong> เลือกงดพลาสติก · มูลค่าส่วนลดเป็นตัวอย่าง ·{' '}
+                <strong>ระหว่างเข้าพัก (พักหลายคืน)</strong> ค่อยแตะเลือกอาหารเช้าวันต่อวัน เพื่อช่วยครัววางแผน
               </p>
 
               <div className="fact-strip">
                 <div className="fact-big num">66.89%</div>
                 <p className="fact-quote">
-                  <strong>ขยะอาหาร (38.76%) + พลาสติก (28.13%)</strong> คือขยะหลักของโรงแรมเชียงใหม่
-                  <br />
-                  “Zero Waste should start from data and better decisions — not from the waste bin.”
+                  <strong>ข้อมูลสัดส่วนขยะมูลฝอยเทศบาล:</strong> ขยะอาหาร (38.76%) + พลาสติก (28.13%)
+                  <span style={{ display: 'block', marginTop: 4, fontSize: 12.5, fontWeight: 700, color: 'var(--muted)' }}>
+                    ที่มา: กรมควบคุมมลพิษ / CMU Zero-Waste Day 1 Session 2 (ไม่ใช่ข้อมูลเฉพาะโรงแรมหรือผลวัดของ PorDee)
+                  </span>
+                  <span style={{ display: 'block', marginTop: 4 }}>
+                    “Zero Waste should not start from the waste bin. It should start from data and better decisions.”
+                  </span>
                 </p>
               </div>
 
               <div className="chip-row">
-                <span className="soft-chip">ติ๊ก Amenities = ส่วนลดทันที</span>
-                <span className="soft-chip">เลือกอาหารรายวัน (Long-Stay Friendly)</span>
+                <span className="soft-chip">ติ๊กงดของใช้ → ส่วนลดตัวอย่าง (ประมาณการ)</span>
+                <span className="soft-chip">เลือกอาหารรายวัน (พักหลายคืน)</span>
                 <span className="soft-chip">ไม่ต้องโหลดแอป</span>
               </div>
+              <p className="hero-sub" style={{ marginTop: 14, marginBottom: 0, fontSize: 13 }}>
+                เลือกอาหารรายวันช่วยเลี้ยง “น้องพอดี” โตขึ้นตามจำนวนวัน และปลดล็อกพวงกุญแจช้างไม้ตอนเช็กเอาต์
+              </p>
             </div>
 
             <div className="duo-phone">
@@ -383,7 +322,7 @@ export default function App() {
                       />
                       <div className="speech-bubble">
                         งดของใช้พลาสติกในห้องพักไหมครับ?
-                        <small>ติ๊กงดของที่ไม่ใช้ รับส่วนลดค่าห้อง / เครื่องดื่มทันที!</small>
+                        เลือกงดของที่ไม่ใช้ · มูลค่าส่วนลดเป็นตัวอย่าง ยังไม่มีเงื่อนไขโรงแรมยืนยัน
                       </div>
                     </div>
 
@@ -415,7 +354,7 @@ export default function App() {
                     <div className="instant-discount-bar">
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800 }}>
                         <Tag size={17} />
-                        ส่วนลดทันทีจากการติ๊ก Amenities
+                        Scenario Estimate · ตัวอย่างมูลค่าจากการงด Amenities
                       </div>
                       <div className="num" style={{ fontSize: 20, fontWeight: 900 }}>
                         -฿{instantAmenityDiscount}
@@ -428,7 +367,7 @@ export default function App() {
                       style={{ width: '100%' }}
                       onClick={handleConfirmAmenities}
                     >
-                      รับส่วนลด ฿{instantAmenityDiscount} &amp; ดูเลือกอาหารวันต่อวัน
+                      ดู Scenario ส่วนลดตัวอย่าง ฿{instantAmenityDiscount} &amp; เลือกอาหารวันต่อวัน
                       <ArrowRight size={18} />
                     </button>
                   </>
@@ -442,7 +381,7 @@ export default function App() {
                       />
                       <div className="speech-bubble">
                         พรุ่งนี้เช้า (วันที่ {activeDay}) ทานอะไรดีครับ?
-                        <small>เลือกวันต่อวันสำหรับแขกพักหลายคืน · สะสมสตรีคเลี้ยงน้องช้าง!</small>
+                        <small>การเลือกอาหารเป็นข้อมูลประกอบการวางแผนครัว ไม่ใช่ผลวัดขยะ</small>
                       </div>
                     </div>
 
@@ -559,7 +498,7 @@ export default function App() {
                         disabled={activeDishCount === 0}
                         onClick={handleConfirmDailyFood}
                       >
-                        ส่งครัว &amp; ป้อนช้าง
+                        ส่งเมนู &amp; เลี้ยงน้องช้าง
                         <ArrowRight size={16} />
                       </button>
                     </div>
@@ -570,116 +509,115 @@ export default function App() {
           </div>
         )}
 
-        {/* ==================== STEP 2: NONG PORDEE ELEPHANT & WOODEN KEYCHAIN ==================== */}
+        {/* ==================== STEP 2: SIMPLE ELEPHANT GROWTH BY DAYS + WOODEN KEYCHAIN ==================== */}
         {step === 2 && (
           <div className="split-balanced">
             <div className="mascot-column">
               <h2 className="hero-h2" style={{ textAlign: 'center', marginBottom: 10 }}>
-                เลี้ยง “น้องพอดี” รายวัน &amp; ข้ามทริป
+                น้องพอดีโตตามวันที่เลือกอาหาร
               </h2>
 
               <div className="mascot-meta-row">
-                <span className="level-badge">{levelLabel}</span>
-                <span className="trip-badge num">
-                  สตรีควันที่ {stayDayStreak} · อาหารเหลือ {feedTokens} ชุด
+                <span className="level-badge">
+                  {checkedDays === 1
+                    ? 'วันที่ 1 · ลูกช้างพอดี'
+                    : checkedDays === 2
+                      ? 'วันที่ 2 · ช้างน้อยลายล้านนา'
+                      : 'วันที่ 3 · โตเต็มวัย พร้อมรับพวงกุญแจไม้!'}
                 </span>
               </div>
 
-              <ElephantMascot level={elephantLevel} happy={happy} lastXp={lastXp} />
+              <ElephantMascot
+                level={checkedDays}
+                happy={elephantBounce || checkedDays >= 2}
+                lastXp={elephantBounce ? 1 : null}
+              />
 
               <div className="xp-wrap">
                 <div className="xp-head">
-                  <span>เลี้ยงโตเต็มวัย -&gt; รับพวงกุญแจช้างไม้เชียงใหม่</span>
-                  <span className="num">{elephantXp} / 200 XP</span>
+                  <span>จำนวนวันที่แขกช่วยบอกเมนูอาหารเช้าล่วงหน้า</span>
+                  <span className="num">{checkedDays} / 3 วัน</span>
                 </div>
                 <div className="xp-track">
                   <div
                     className="xp-fill"
-                    style={{ width: `${Math.min(100, (elephantXp / 200) * 100)}%` }}
+                    style={{ width: `${(checkedDays / 3) * 100}%` }}
                   />
                 </div>
               </div>
 
-              <div className="treat-row">
-                {ELEPHANT_FOODS.map((food) => (
+              <div className="day-pill-row" style={{ width: '100%', maxWidth: 460, marginBottom: 16 }}>
+                {([1, 2, 3] as const).map((day) => (
                   <button
-                    key={food.id}
+                    key={day}
                     type="button"
-                    className="duo-tile"
-                    disabled={feedTokens <= 0}
-                    onClick={() => handleFeed(food.xp)}
+                    className={`day-pill ${checkedDays === day ? 'active' : ''}`}
+                    onClick={() => handleSelectGrowthDay(day)}
                   >
-                    <div className="tile-title" style={{ fontSize: 13.5 }}>{food.title}</div>
-                    <div className="tile-sub num">+{food.xp} XP</div>
+                    วันที่ {day}
                   </button>
                 ))}
               </div>
 
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
-                <button type="button" className="duo-btn gold" onClick={handleSimulateNextDay}>
+                <button
+                  type="button"
+                  className="duo-btn gold"
+                  onClick={() => handleSelectGrowthDay(checkedDays < 3 ? ((checkedDays + 1) as 1 | 2 | 3) : 1)}
+                >
                   <Sparkles size={16} />
-                  จำลองวันถัดไป / ทริปหน้า (+70 XP)
+                  {checkedDays < 3 ? `จำลองเลือกอาหารวันที่ ${checkedDays + 1}` : 'ดูใหม่ตั้งแต่วันที่ 1'}
                 </button>
                 <button type="button" className="duo-btn emerald" onClick={() => setStep(3)}>
-                  ดูใบสั่งครัวโรงแรม
+                  ดูผลที่ครัวโรงแรม
                   <ArrowRight size={16} />
                 </button>
               </div>
             </div>
 
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 18 }}>
-                <div>
-                  <h3 style={{ margin: 0, fontSize: 28, fontWeight: 800, lineHeight: 1.2 }}>
-                    สะสมแต้มช้าง ปลดล็อก
-                    <br />
-                    <span style={{ color: 'var(--emerald)' }}>พวงกุญแจช้างไม้แกะสลักเชียงใหม่</span>
-                  </h3>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>แต้มช้างของคุณ</div>
-                  <div className="num" style={{ fontSize: 30, fontWeight: 900, color: 'var(--emerald)', lineHeight: 1.1 }}>
-                    {elephantPoints} pts
+              <h3 style={{ margin: '0 0 8px', fontSize: 30, fontWeight: 800, lineHeight: 1.2 }}>
+                เลี้ยงน้องพอดีโตเต็มวัย
+                <br />
+                <span style={{ color: 'var(--emerald)' }}>รับพวงกุญแจช้างไม้ตอนเช็กเอาต์</span>
+              </h3>
+              <p className="hero-sub" style={{ marginBottom: 20, fontSize: 15.5 }}>
+                ทุกคืนที่แขกแตะเลือกอาหารเช้าวันถัดไป ลูกช้างจะโตขึ้นทีละขั้น — เมื่อครบ 3 วัน รับของที่ระลึกช้างไม้แกะสลักจากชุมชนเชียงใหม่ที่ฟรอนต์ตอนเช็กเอาต์
+              </p>
+
+              <div className={`reward-row ${checkedDays >= 3 ? 'is-final-reward' : ''} ${keychainClaimed ? 'redeemed' : ''}`}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <div className="reward-icon gold-icon">
+                    <Award size={22} />
+                  </div>
+                  <div>
+                    <div className="tile-title">พวงกุญแจช้างไม้แกะสลักเชียงใหม่ (รับตอนเช็กเอาต์)</div>
+                    <div className="tile-sub">งานคราฟต์ไม้ชุมชนท้องถิ่น · ปลอดพลาสติก 100%</div>
                   </div>
                 </div>
+                <button
+                  type="button"
+                  className={`duo-btn ${keychainClaimed ? 'green' : 'gold'}`}
+                  style={{ padding: '9px 15px', fontSize: 13.5, whiteSpace: 'nowrap' }}
+                  disabled={checkedDays < 3 && !keychainClaimed}
+                  onClick={() => setKeychainClaimed(true)}
+                >
+                  {keychainClaimed
+                    ? 'รับสิทธิ์แล้ว ✓'
+                    : checkedDays >= 3
+                      ? 'รับตอนเช็กเอาต์'
+                      : `อีก ${3 - checkedDays} วัน`}
+                </button>
               </div>
 
-              <div className="reward-stack">
-                {LOCAL_REWARDS.map((item) => {
-                  const Icon = item.icon;
-                  const canAfford = elephantPoints >= item.costPoints;
-                  const isRedeemed = redeemedId === item.id;
-                  return (
-                    <div
-                      key={item.id}
-                      className={`reward-row ${isRedeemed ? 'redeemed' : ''} ${item.isFinal ? 'is-final-reward' : ''}`}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
-                        <div className={`reward-icon ${item.isFinal ? 'gold-icon' : ''}`}>
-                          <Icon size={20} />
-                        </div>
-                        <div>
-                          <div className="tile-title">{item.title}</div>
-                          <div className="tile-sub">{item.sub}</div>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        className={`duo-btn ${isRedeemed ? 'green' : item.isFinal ? 'gold' : 'emerald'}`}
-                        style={{ padding: '9px 15px', fontSize: 13.5, whiteSpace: 'nowrap' }}
-                        disabled={!canAfford && !isRedeemed}
-                        onClick={() => handleRedeem(item.id, item.costPoints)}
-                      >
-                        {isRedeemed ? 'แลกแล้ว ✓' : `${item.costPoints} pts`}
-                      </button>
-                    </div>
-                  );
-                })}
+              <div className="chip-row" style={{ marginTop: 16 }}>
+                <span className="soft-chip">วัน 1: ลูกช้างพอดี</span>
+                <span className="soft-chip">วัน 2: ผ้าคลุมลายล้านนา</span>
+                <span className="soft-chip">วัน 3: รับพวงกุญแจไม้ตอนเช็กเอาต์</span>
               </div>
 
               <p style={{ margin: '14px 0 0', fontSize: 12.5, fontWeight: 600, color: 'var(--muted)', lineHeight: 1.55 }}>
-                <strong>Zero-Plastic Local Souvenir:</strong> น้องช้างในจอโตเต็มวัย → รับพวงกุญแจช้างไม้แกะสลักจากช่างฝีมือชุมชนเชียงใหม่
-                (Illustrative Partner Concept · งบควบคุมเพดานอยู่ในเงินที่โรงแรมประหยัดได้จริง)
+                แนวคิดของรางวัลตัวอย่าง (ยังไม่ได้ยืนยันคู่ค้าชุมชนจริง) · น้องพอดีช่วยสร้างแรงจูงใจให้แขกเลือกอาหารต่อเนื่องรายวัน
               </p>
             </div>
           </div>
@@ -694,7 +632,25 @@ export default function App() {
                   เตรียมอาหารและห้องพักแบบ “พอดี”
                 </h2>
                 <div style={{ fontSize: 14.5, color: 'var(--dark-muted)', fontWeight: 600 }}>
-                  รวมข้อมูลอาหารวันต่อวัน + ลิสต์งด Amenities · 45-Room Chiang Mai Scenario (POS Optional)
+                  รวมข้อมูลอาหารวันต่อวัน + ลิสต์งดของใช้ห้องพัก · ตัวอย่างโรงแรมเชียงใหม่ 45 ห้อง (ประมาณการ · ยังไม่ได้วัดจริง)
+                </div>
+                <div
+                  role="status"
+                  style={{
+                    marginTop: 12,
+                    padding: '10px 14px',
+                    borderRadius: 12,
+                    background: '#3b310d',
+                    border: '1px solid #a88722',
+                    color: '#fff0a8',
+                    fontSize: 13,
+                    fontWeight: 800,
+                  }}
+                >
+                  ประมาณการจำลอง — ยังไม่ได้วัดจริงหรือชั่งน้ำหนักจริง
+                  <span style={{ display: 'block', marginTop: 3, fontWeight: 600 }}>
+                    {guestSubmitted ? 'อัปเดตตามเมนูที่แขกเพิ่งกดส่งในหน้าก่อนหน้า' : 'แสดงค่าตัวอย่างจำลอง (ยังไม่ได้ส่งฟอร์มแขก)'}
+                  </span>
                 </div>
               </div>
 
@@ -717,23 +673,23 @@ export default function App() {
                 <div className="sculpt-stats">
                   <div>
                     <div className="sculpt-val lime num">-{kitchenMetrics.avoidedPrepKg} kg</div>
-                    <div className="sculpt-lbl">ลดเตรียมอาหารเกิน / เช้า</div>
+                    <div className="sculpt-lbl">Estimated Prep Avoided (Scenario)</div>
                   </div>
                   <div>
                     <div className="sculpt-val lime num">-{kitchenMetrics.plasticSkipped} ชิ้น</div>
-                    <div className="sculpt-lbl">งดพลาสติกห้องพัก</div>
+                    <div className="sculpt-lbl">Amenities marked for opt-out (Scenario)</div>
                   </div>
                   <div>
                     <div className="sculpt-val gold num">฿{kitchenMetrics.estDailyThb.toLocaleString()}</div>
-                    <div className="sculpt-lbl">ประหยัดประมาณการ / วัน</div>
+                    <div className="sculpt-lbl">Scenario Cost Estimate / day</div>
                   </div>
                 </div>
 
                 <div className="dark-bar-block">
                   <div className="dark-bar-head">
-                    <span>เดิมกะเอา {kitchenMetrics.baselinePrepKg} kg</span>
+                    <span>สมมติฐานเตรียมอาหารเดิม {kitchenMetrics.baselinePrepKg} kg</span>
                     <span className="num" style={{ color: '#58cc02' }}>
-                      พอดีแนะนำ {kitchenMetrics.pordeePrepKg} kg
+                      Rule-Based scenario {kitchenMetrics.pordeePrepKg} kg
                     </span>
                   </div>
                   <div className="dark-bar-track">
@@ -743,15 +699,15 @@ export default function App() {
                     />
                   </div>
                   <div style={{ fontSize: 12.5, color: 'var(--dark-muted)', marginTop: 6 }}>
-                    อัปเดตตามเมนูวันต่อวันของแขกพักยาว + เมนูความต้องการต่ำสลับเป็น Made-to-Order อัตโนมัติ
+                    Scenario estimate จากเมนูที่เลือกและกฎตัวอย่าง · ครัวตรวจสอบก่อนตัดสินใจ
                   </div>
                 </div>
 
                 <div className="dark-bar-block" style={{ marginBottom: 0 }}>
                   <div className="dark-bar-head">
-                    <span>พลาสติกห้องพัก {kitchenMetrics.plasticBaseline} ชิ้น</span>
+                    <span>สมมติฐานชุด Amenities {kitchenMetrics.plasticBaseline} ชิ้น</span>
                     <span className="num" style={{ color: '#ffc800' }}>
-                      จัดจริง {kitchenMetrics.plasticBaseline - kitchenMetrics.plasticSkipped} ชิ้น
+                      Scenario หลัง opt-out {kitchenMetrics.plasticBaseline - kitchenMetrics.plasticSkipped} ชิ้น
                     </span>
                   </div>
                   <div className="dark-bar-track">
@@ -768,7 +724,7 @@ export default function App() {
               <div>
                 <div className="line-sheet">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                    <span className="line-pill">LINE OA · 06:00 AM</span>
+                    <span className="line-pill">LINE OA Mock · 06:00 AM · Not connected</span>
                     <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--muted)' }}>
                       ไม่ต้องลงแอปใหม่
                     </span>
@@ -780,7 +736,7 @@ export default function App() {
                   </div>
                   {calibrated && (
                     <div style={{ marginTop: 8, fontSize: 13, fontWeight: 700, color: '#46a302' }}>
-                      ✓ อัปเดต Calibration จากของเหลือ {leftoverKg} kg แล้ว (-7% buffer)
+                      ✓ อัปเดตกฎ Calibration สำหรับพรุ่งนี้แล้ว (ค่าเดโม {leftoverKg} kg)
                     </div>
                   )}
                 </div>
@@ -790,7 +746,7 @@ export default function App() {
                     <div style={{ fontSize: 15, fontWeight: 800, color: '#ffc800' }}>
                       แจ้งเตือนของใกล้หมดอายุ (เหลือ 20 ชม.)
                     </div>
-                    <span style={{ fontSize: 12, color: 'var(--dark-muted)', fontWeight: 700 }}>Sample Stock</span>
+                    <span style={{ fontSize: 12, color: 'var(--dark-muted)', fontWeight: 700 }}>Sample Inventory Mockup</span>
                   </div>
                   <div style={{ fontSize: 14, color: '#dce7e1', marginBottom: 12 }}>
                     สตรอว์เบอร์รีสะเมิง 2.4 kg → แนะนำเมนูพิเศษ: พาร์เฟต์โยเกิร์ตสด
@@ -848,10 +804,10 @@ export default function App() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap' }}>
               <div>
                 <h2 className="hero-h2" style={{ marginBottom: 8 }}>
-                  โรงแรมประหยัด · ชุมชนช้างไม้เชียงใหม่ได้รายได้
+                  ผลตอบแทนประมาณการ · รางวัลชุมชนยังเป็นแนวคิด
                 </h2>
                 <p className="hero-sub" style={{ marginBottom: 0 }}>
-                  ไม่การันตีตัวเลขล่วงหน้า — พิสูจน์จริงด้วย <strong>14-Day Free Weighed-Bin Pilot</strong> ก่อนเริ่มเก็บ SaaS
+                  ตัวเลขประมาณการ (ยังไม่ได้วัดจริง) · เสนอ<strong>ทดลองฟรี 14 วัน (14-Day Free Weighed-Bin Pilot)</strong> ก่อนกำหนดค่าบริการ SaaS
                 </p>
               </div>
 
@@ -871,29 +827,28 @@ export default function App() {
 
             <div className="roi-band">
               <div className="roi-cell">
-                <div className="roi-kicker">Hotel Net Scenario Benefit</div>
+                <div className="roi-kicker">ผลประโยชน์สุทธิโรงแรม (ประมาณการ · ยังไม่ได้วัดจริง)</div>
                 <div className="roi-num num">+฿{businessMetrics.netScenarioThb.toLocaleString()}/ด.</div>
                 <p className="roi-desc">
-                  ประหยัดอาหาร+พลาสติก ~฿{businessMetrics.monthlySavingsThb.toLocaleString()} หักงบส่วนลด+ช้างไม้ชุมชน (฿
+                  สมมติฐานอาหาร+พลาสติก ~฿{businessMetrics.monthlySavingsThb.toLocaleString()} หักงบรางวัลจำลอง (฿
                   {businessMetrics.localRewardPoolThb.toLocaleString()}) และค่า SaaS (฿
                   {businessMetrics.saasFeeThb.toLocaleString()})
                 </p>
               </div>
 
               <div className="roi-cell">
-                <div className="roi-kicker">Local Woodcraft &amp; Discount Pool</div>
+                <div className="roi-kicker">งบรางวัลชุมชนตัวอย่าง (ประมาณการ)</div>
                 <div className="roi-num amber num">฿{businessMetrics.localRewardPoolThb.toLocaleString()}/ด.</div>
                 <p className="roi-desc">
-                  ส่วนลดตอนติ๊ก Amenities + งบสั่งทำพวงกุญแจช้างไม้แกะสลักชุมชนเชียงใหม่ ควบคุมเพดานอยู่ในเงินที่ประหยัดได้จริง
+                  ตัวอย่างงบรางวัลจำลองเท่านั้น · ยังไม่มีคู่ค้าชุมชน เงินกองทุน หรือการจ่ายเงินจริงยืนยัน
                 </p>
               </div>
 
               <div className="roi-cell">
-                <div className="roi-kicker">Waste Prep Avoided (Scenario)</div>
+                <div className="roi-kicker">อาหารที่ไม่ต้องเตรียมเกิน (ประมาณการ)</div>
                 <div className="roi-num num">~{businessMetrics.annualPrepTons} ตัน/ปี</div>
                 <p className="roi-desc">
-                  ต่อ 1 โรงแรม · หากขยายได้ 10 โรงแรมบูทีคเชียงใหม่ = ลดการเตรียมอาหารเกิน ~
-                  {(Number(businessMetrics.annualPrepTons) * 10).toFixed(0)} ตัน/ปี
+                  ประมาณการต่อ 1 โรงแรม; ตัวอย่าง 10 โรงแรมเป็นเพียงภาพขยายผล ยังไม่ได้วัดจริงหรือมีคู่ค้าลงนาม
                 </p>
               </div>
             </div>
@@ -903,23 +858,23 @@ export default function App() {
                 <div className="phase-tag">Phase 1 · เดือน 1–3</div>
                 <h4 className="phase-title">14-Day Free Weighed-Bin Pilot</h4>
                 <p className="phase-desc">
-                  ทดลองฟรี 14 วันกับโรงแรมบูทีคเชียงใหม่ 5 แห่ง ชั่งน้ำหนักขยะอาหารสัปดาห์ที่ 1 เทียบสัปดาห์ที่ 2 เพื่อยืนยันผลจริง
+                  ข้อเสนอทดลองฟรี 14 วัน · เป้าหมาย 5–10 โรงแรมเชียงใหม่ ยังไม่มีโรงแรมยืนยัน · ชั่งน้ำหนักขยะเปรียบเทียบสัปดาห์ที่ 1 และ 2 เป็นสัญญาณเบื้องต้น
                 </p>
               </div>
 
               <div className="phase-step mid">
                 <div className="phase-tag">Phase 2 · เดือน 4–9</div>
-                <h4 className="phase-title">Trained ML + PMS / OTA Widget</h4>
+                <h4 className="phase-title">Phase 2 · ML / PMS (Proposed)</h4>
                 <p className="phase-desc">
-                  นำข้อมูลขยะจริงจาก Pilot เทรน Predictive ML เชื่อม Hotel PMS / Agoda / Traveloka และกลุ่มช่างแกะสลักชุมชน
+                  ทดลอง ML จากข้อมูล 14 วันเฉพาะเมื่อข้อมูลที่ได้รับอนุญาตเพียงพอและตรวจสอบแบบ holdout; PMS และพันธมิตรยังไม่ยืนยัน
                 </p>
               </div>
 
               <div className="phase-step far">
                 <div className="phase-tag">Phase 3 · ปีที่ 2+</div>
-                <h4 className="phase-title">Thailand &amp; ASEAN Tourism-Zero</h4>
+                <h4 className="phase-title">ขยายผลสู่เมืองท่องเที่ยวอื่น</h4>
                 <p className="phase-desc">
-                  ขยายโมเดลมาสคอตและงานคราฟต์ไม้ประจำจังหวัดสู่เมืองท่องเที่ยวหลัก (ภูเก็ต สมุย หลวงพระบาง)
+                  ขยายผ่านเครือข่ายสมาคมโรงแรมไทย พร้อมโมเดลมาสคอตและงานคราฟต์ไม้ของชุมชนในแต่ละพื้นที่
                 </p>
               </div>
             </div>
@@ -929,7 +884,7 @@ export default function App() {
 
       <footer className="pitch-footer">
         <div className="footer-note">
-          กดปุ่มลูกศร ← / → เพื่อสลับหน้า · Rule-Based Prototype &amp; Scenario Model (Validated via 14-Day Pilot)
+          กดปุ่มลูกศร ← / → เพื่อสลับหน้า · ต้นแบบจำลองการทำงาน · ประมาณการ (ยังไม่ได้วัดจริง) · ทดลองฟรี 14 วันเป็นแผนที่เสนอ
         </div>
         <div className="nav-arrows">
           <button
