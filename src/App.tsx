@@ -352,11 +352,11 @@ export default function App() {
                     </div>
 
                     <div className="instant-discount-bar">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800 }}>
-                        <Tag size={17} />
-                        Scenario Estimate · ตัวอย่างมูลค่าจากการงด Amenities
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 13.5 }}>
+                        <Tag size={16} />
+                        ประมาณการส่วนลดงดของใช้ (ตัวอย่าง)
                       </div>
-                      <div className="num" style={{ fontSize: 20, fontWeight: 900 }}>
+                      <div className="num" style={{ fontSize: 19, fontWeight: 900, whiteSpace: 'nowrap' }}>
                         -฿{instantAmenityDiscount}
                       </div>
                     </div>
@@ -364,11 +364,11 @@ export default function App() {
                     <button
                       type="button"
                       className="duo-btn green"
-                      style={{ width: '100%' }}
+                      style={{ width: '100%', fontSize: 14, padding: '11px 16px' }}
                       onClick={handleConfirmAmenities}
                     >
-                      ดู Scenario ส่วนลดตัวอย่าง ฿{instantAmenityDiscount} &amp; เลือกอาหารวันต่อวัน
-                      <ArrowRight size={18} />
+                      ดูส่วนลดตัวอย่าง ฿{instantAmenityDiscount} &amp; เลือกอาหารรายวัน
+                      <ArrowRight size={17} />
                     </button>
                   </>
                 ) : (
@@ -530,7 +530,7 @@ export default function App() {
               <ElephantMascot
                 level={checkedDays}
                 happy={elephantBounce || checkedDays >= 2}
-                lastXp={elephantBounce ? 1 : null}
+                lastXp={null}
               />
 
               <div className="xp-wrap">
@@ -673,7 +673,7 @@ export default function App() {
                 <div className="sculpt-stats">
                   <div>
                     <div className="sculpt-val lime num">-{kitchenMetrics.avoidedPrepKg} kg</div>
-                    <div className="sculpt-lbl">Estimated Prep Avoided (Scenario)</div>
+                    <div className="sculpt-lbl">อาหารที่ไม่ต้องเตรียมเกิน (ประมาณการ)</div>
                   </div>
                   <div>
                     <div className="sculpt-val lime num">-{kitchenMetrics.plasticSkipped} ชิ้น</div>
@@ -699,7 +699,7 @@ export default function App() {
                     />
                   </div>
                   <div style={{ fontSize: 12.5, color: 'var(--dark-muted)', marginTop: 6 }}>
-                    Scenario estimate จากเมนูที่เลือกและกฎตัวอย่าง · ครัวตรวจสอบก่อนตัดสินใจ
+                    ประมาณการจากเมนูที่เลือกและกฎตัวอย่าง · ครัวตรวจสอบก่อนตัดสินใจ
                   </div>
                 </div>
 
