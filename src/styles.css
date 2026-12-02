@@ -1203,3 +1203,285 @@ body {
     padding-left: 0;
   }
 }
+
+/* ==========================================================
+   Live-demo QA polish — mobile (375–430px) + projector (1280x720 / 1440x860)
+   CSS only: no copy, numbers, steps or behaviours changed.
+   ========================================================== */
+
+.pitch-shell {
+  overflow-x: clip;
+}
+
+/* ---- Projector / laptop: phone frame never pushes the footer nav off-screen ---- */
+@media (min-width: 961px) {
+  .duo-phone {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 215px);
+  }
+  .duo-phone-body {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+@media (min-width: 961px) and (max-height: 900px) {
+  .kd-art {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+/* ---- Short projector screens (1280x720, 1366x768) ---- */
+@media (min-width: 961px) and (max-height: 780px) {
+  .pitch-header {
+    padding: 10px 28px;
+  }
+  .stage {
+    padding: 14px 32px 12px;
+  }
+  .pitch-footer {
+    padding: 8px 28px;
+  }
+  .duo-phone {
+    max-height: calc(100vh - 156px);
+  }
+  .hero-h2 {
+    font-size: clamp(28px, 3vw, 38px);
+    margin-bottom: 10px;
+  }
+  .hero-sub {
+    font-size: 15px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .fact-strip {
+    margin-bottom: 14px;
+  }
+  .fact-big {
+    font-size: 34px;
+  }
+  .fact-quote {
+    font-size: 14px;
+  }
+  .chip-row {
+    gap: 8px;
+  }
+  .soft-chip {
+    padding: 7px 12px;
+    font-size: 12.5px;
+  }
+  .duo-phone-body {
+    padding: 12px 14px 14px;
+  }
+  .amenity-list {
+    gap: 6px;
+  }
+  .amenity-row {
+    padding: 7px 12px;
+  }
+  .mascot-stage {
+    width: 260px;
+    height: 206px;
+  }
+  .mascot-aura {
+    width: 196px;
+    height: 196px;
+  }
+  .mascot-img {
+    width: 192px;
+    height: 192px;
+  }
+  .treat-row {
+    margin-bottom: 10px;
+  }
+  .dark-top-bar {
+    margin-bottom: 16px;
+  }
+  .sculpt-stats {
+    margin-bottom: 16px;
+  }
+  .dark-bar-block {
+    margin-bottom: 14px;
+  }
+  .line-sheet {
+    padding: 14px 18px;
+    margin-bottom: 10px;
+  }
+  .dark-panel {
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .roi-band {
+    margin: 14px 0 18px;
+  }
+  .roi-cell {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+}
+
+/* ---- Phones (judges scanning the QR) ---- */
+@media (max-width: 600px) {
+  .pitch-header {
+    padding: 10px 14px 8px;
+    gap: 8px;
+  }
+  /* Stepper: compact 2x2 grid (was 3 wrapped rows) — all 4 steps + active state always visible */
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+  .step-btn {
+    justify-content: flex-start;
+    white-space: nowrap;
+    overflow: hidden;
+    padding: 7px 9px;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .stage {
+    padding: 18px 16px 16px;
+  }
+  .split-hero,
+  .split-balanced {
+    gap: 26px;
+  }
+  .hero-h2 {
+    font-size: 27px;
+    line-height: 1.22;
+  }
+  .hero-sub {
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+  .fact-big {
+    font-size: 34px;
+  }
+  .soft-chip {
+    padding: 7px 12px;
+    font-size: 12.5px;
+  }
+
+  /* Phone-in-a-phone: drop the thick bezel so food cards get the width */
+  .duo-phone {
+    border-width: 0;
+    border-radius: 22px;
+    box-shadow: 0 0 0 2px var(--line), 0 10px 26px rgba(14, 34, 26, 0.1);
+  }
+  .duo-phone-body {
+    padding: 12px;
+  }
+  .kd-body {
+    padding: 7px 8px 8px;
+  }
+  .kd-foot {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .kd-tag {
+    white-space: nowrap;
+  }
+  .kd-step-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+  .kd-add {
+    width: 30px;
+    height: 30px;
+  }
+  .kd-bar .duo-btn {
+    flex-shrink: 0;
+  }
+
+  /* Step 2 */
+  .mascot-stage {
+    width: 240px;
+    height: 206px;
+  }
+  .mascot-aura {
+    width: 196px;
+    height: 196px;
+  }
+  .mascot-img {
+    width: 188px;
+    height: 188px;
+  }
+  .treat-row {
+    gap: 8px;
+  }
+  .reward-row {
+    flex-wrap: wrap;
+    padding: 13px 14px;
+  }
+  .reward-row > .duo-btn {
+    width: 100%;
+  }
+
+  /* Step 3 */
+  .dark-top-bar {
+    margin-bottom: 18px;
+  }
+  .mode-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .mode-row .step-btn {
+    justify-content: center;
+    text-align: center;
+    padding: 8px 6px;
+    font-size: 12.5px;
+    white-space: normal;
+  }
+  .sculpt-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .sculpt-val {
+    font-size: 30px;
+  }
+  .dark-bar-head {
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    font-size: 13.5px;
+  }
+  .line-sheet > div:first-child,
+  .dark-panel > div:first-child {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .line-sheet {
+    padding: 16px;
+  }
+  .dark-panel {
+    padding: 16px;
+  }
+
+  /* Step 4 */
+  .roi-band {
+    margin: 16px 0 22px;
+  }
+  .roi-cell,
+  .roi-cell + .roi-cell {
+    padding: 16px 0;
+  }
+  .roadmap-row {
+    gap: 18px;
+  }
+
+  .pitch-footer {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  .nav-arrows {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
