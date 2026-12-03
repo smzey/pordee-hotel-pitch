@@ -589,12 +589,24 @@
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+.p-elephant-strip img.g0,
+.p-avatar img.g0,
+.p-mascot img.g0 {
+  transform: scale(0.8);
+  filter: grayscale(0.55) opacity(0.75);
+}
+
+.p-elephant-strip img.g1 {
+  transform: scale(0.96);
+}
+
 .p-elephant-strip img.g2 {
   transform: scale(1.12);
 }
 
 .p-elephant-strip img.g3 {
-  transform: scale(1.25);
+  transform: scale(1.24);
+  filter: drop-shadow(0 4px 10px rgba(255, 200, 0, 0.45));
 }
 
 .p-elephant-strip > div {

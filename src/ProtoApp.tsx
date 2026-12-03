@@ -34,7 +34,12 @@ const MODES: Record<DayMode, { label: string; factor: number }> = {
   festival: { label: 'ยี่เป็ง (+42%)', factor: 1.42 },
 };
 
-const GROWTH: Record<Day, string> = { 1: 'ลูกช้างพอดี', 2: 'ช้างน้อยลายล้านนา', 3: 'โตเต็มวัย' };
+const GROWTH: Record<0 | Day, string> = {
+  0: 'รออาหาร (ยังไม่โต)',
+  1: 'ลูกช้างพอดี (ขั้น 1)',
+  2: 'ช้างน้อยลายล้านนา (ขั้น 2)',
+  3: 'โตเต็มวัย (ขั้น 3)',
+};
 
 const EXPIRING = [
   { id: 'straw', item: 'สตรอว์เบอร์รีสะเมิง 2.4 kg', left: 'เหลือ 20 ชม.', menu: 'พาร์เฟต์โยเกิร์ตสด' },
@@ -118,7 +123,7 @@ export default function ProtoApp() {
     0
   );
   const daysPicked = ([1, 2, 3] as Day[]).filter((d) => s.meals[d]).length;
-  const growth = Math.max(1, daysPicked) as Day;
+  const growth = daysPicked as 0 | Day;
 
   const kitchen = useMemo(() => {
     const f = MODES[s.mode].factor;
@@ -160,9 +165,16 @@ export default function ProtoApp() {
     });
 
   const pickDish = (id: string) => {
-    const meals = { ...s.meals, [s.day]: id };
-    const next = ([1, 2, 3] as Day[]).find((d) => !meals[d]);
-    setS((p) => ({ ...p, meals, day: next ?? p.day }));
+    setS((p) => {
+      const meals = { ...p.meals };
+      if (meals[p.day] === id) {
+        delete meals[p.day];
+        return { ...p, meals };
+      }
+      meals[p.day] = id;
+      const next = ([1, 2, 3] as Day[]).find((d) => !meals[d]);
+      return { ...p, meals, day: next ?? p.day };
+    });
   };
 
   const sendToKitchen = () => set({ submitted: true, step: 'checkout' });
@@ -312,13 +324,21 @@ export default function ProtoApp() {
                   <p className="p-eyebrow">ระหว่างเข้าพัก · เลือกทีละวัน</p>
                   <h1>พรุ่งนี้เช้าทานอะไรดี?</h1>
                   <div className="p-elephant-strip">
-                    <img src={growth === 1 ? '/mascot/nong-pordee-baby.png' : '/mascot/nong-pordee-happy.png'} alt="" className={`g${growth}`} />
+                    <img
+                      src={growth >= 2 ? '/mascot/nong-pordee-happy.png' : '/mascot/nong-pordee-baby.png'}
+                      alt=""
+                      className={`g${growth}`}
+                    />
                     <div>
                       <b>น้องพอดี · {GROWTH[growth]}</b>
                       <div className="p-bar">
                         <i style={{ width: `${(daysPicked / 3) * 100}%` }} />
                       </div>
-                      <small>เลือกอาหารแล้ว {daysPicked}/3 วัน · ทุกวันที่เลือกช่วยเลี้ยงช้าง</small>
+                      <small>
+                        {daysPicked === 0
+                          ? 'ยังไม่เลือกอาหาร · ไม่ติ๊กอาหารช้างจะไม่โต'
+                          : `เลือกอาหารแล้ว ${daysPicked}/3 วัน · ทุกวันที่เลือกช่วยเลี้ยงช้าง`}
+                      </small>
                     </div>
                   </div>
                   <div className="p-days">
@@ -350,7 +370,11 @@ export default function ProtoApp() {
                   <p className="p-eyebrow">ส่งให้ครัวแล้ว ✓</p>
                   <h1>{daysPicked === 3 ? 'น้องพอดีโตเต็มวัยแล้ว!' : `น้องพอดี · ${GROWTH[growth]}`}</h1>
                   <div className="p-mascot">
-                    <img src={growth === 1 ? '/mascot/nong-pordee-baby.png' : '/mascot/nong-pordee-happy.png'} alt="น้องพอดี" className={`g${growth}`} />
+                    <img
+                      src={growth >= 2 ? '/mascot/nong-pordee-happy.png' : '/mascot/nong-pordee-baby.png'}
+                      alt="น้องพอดี"
+                      className={`g${growth}`}
+                    />
                   </div>
                   <div className="p-summary">
                     <div>
@@ -387,8 +411,9 @@ export default function ProtoApp() {
                   <div className="p-prof-head">
                     <div className="p-avatar">
                       <img
-                        src={growth === 1 ? '/mascot/nong-pordee-baby.png' : '/mascot/nong-pordee-happy.png'}
+                        src={growth >= 2 ? '/mascot/nong-pordee-happy.png' : '/mascot/nong-pordee-baby.png'}
                         alt="โปรไฟล์แขก"
+                        className={growth === 0 ? 'g0' : ''}
                       />
                     </div>
                     <div>
@@ -417,7 +442,7 @@ export default function ProtoApp() {
 
                   <div className="p-elephant-strip" style={{ marginTop: 14 }}>
                     <img
-                      src={growth === 1 ? '/mascot/nong-pordee-baby.png' : '/mascot/nong-pordee-happy.png'}
+                      src={growth >= 2 ? '/mascot/nong-pordee-happy.png' : '/mascot/nong-pordee-baby.png'}
                       alt="น้องพอดี"
                       className={`g${growth}`}
                     />
@@ -426,7 +451,11 @@ export default function ProtoApp() {
                       <div className="p-bar">
                         <i style={{ width: `${(daysPicked / 3) * 100}%` }} />
                       </div>
-                      <small>ทริปนี้เลือกอาหารแล้ว {daysPicked}/3 วัน</small>
+                      <small>
+                        {daysPicked === 0
+                          ? 'ยังไม่เลือกอาหารในทริปนี้ (ช้างยังไม่โต)'
+                          : `ทริปนี้เลือกอาหารแล้ว ${daysPicked}/3 วัน`}
+                      </small>
                     </div>
                   </div>
 
