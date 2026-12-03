@@ -1347,3 +1347,376 @@
     font-size: 36px;
   }
 }
+
+/* =====================================================================
+ * Anti-Slop Boutique Editorial Guest Split (Aman / Airbnb + Grab)
+ * ===================================================================== */
+.p-guest-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: 56px;
+  align-items: center;
+  min-height: calc(100vh - 160px);
+}
+
+.p-companion-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.p-stay-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--p-muted);
+  margin-bottom: 12px;
+}
+
+.p-hero-elephant {
+  position: relative;
+  width: 240px;
+  height: 220px;
+  display: grid;
+  place-items: center;
+}
+
+.p-hero-aura {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(254, 243, 199, 0.85) 0%, rgba(254, 243, 199, 0) 70%);
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.p-hero-aura.is-warm {
+  opacity: 0.7;
+}
+
+.p-hero-aura.is-max {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.p-hero-elephant img {
+  position: relative;
+  z-index: 2;
+  width: 196px;
+  height: 196px;
+  object-fit: contain;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+}
+
+.p-hero-elephant img.g0 {
+  transform: scale(0.8);
+  filter: grayscale(0.55) opacity(0.75);
+}
+
+.p-hero-elephant img.g1 {
+  transform: scale(0.95);
+}
+
+.p-hero-elephant img.g2 {
+  transform: scale(1.06);
+}
+
+.p-hero-elephant img.g3 {
+  transform: scale(1.14);
+}
+
+.p-stage-caption {
+  width: 100%;
+  max-width: 340px;
+  margin-top: 4px;
+}
+
+.p-stage-caption h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--p-ink);
+}
+
+.p-stage-caption p {
+  margin: 6px 0 14px;
+  font-size: 13.5px;
+  color: var(--p-muted);
+  line-height: 1.45;
+}
+
+.p-bar-lg {
+  height: 8px;
+}
+
+.p-stage-metrics {
+  width: 100%;
+  max-width: 360px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--p-line);
+}
+
+.p-stage-metrics > div + div {
+  border-left: 1px solid var(--p-line);
+}
+
+.p-stage-metrics b {
+  display: block;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--p-emerald);
+  line-height: 1.1;
+}
+
+.p-stage-metrics span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p-muted);
+}
+
+/* Single-Layer White Editorial Sheet (NO nested bordered card soup) */
+.p-sheet {
+  background: #ffffff;
+  border: 1px solid var(--p-line);
+  border-radius: 26px;
+  padding: 26px 30px 24px;
+  box-shadow: 0 14px 40px rgba(17, 36, 28, 0.05);
+}
+
+.p-sheet-tabs {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--p-line);
+  margin-bottom: 22px;
+  overflow-x: auto;
+}
+
+.p-sheet-tabs button {
+  position: relative;
+  border: 0;
+  background: none;
+  padding: 0 2px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--p-muted);
+  white-space: nowrap;
+  transition: color 0.14s ease;
+}
+
+.p-sheet-tabs button:hover {
+  color: var(--p-ink);
+}
+
+.p-sheet-tabs button.on {
+  color: var(--p-emerald);
+}
+
+.p-sheet-tabs button.on::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  border-radius: 99px;
+  background: var(--p-emerald);
+}
+
+.p-sheet-head {
+  margin-bottom: 14px;
+}
+
+.p-sheet-head h1 {
+  font-size: 26px;
+  letter-spacing: -0.025em;
+}
+
+.p-head-split {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.p-big-pts {
+  text-align: right;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.p-big-pts b {
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--p-emerald);
+}
+
+.p-big-pts span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--p-muted);
+}
+
+.p-inline-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.p-inline-actions button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--p-line);
+  background: transparent;
+  color: var(--p-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.p-inline-actions button.on {
+  background: var(--p-ink);
+  border-color: var(--p-ink);
+  color: #fff;
+}
+
+.p-flat-kv {
+  padding: 15px 0;
+  font-size: 15px;
+}
+
+.p-flat-kv b {
+  color: var(--p-emerald);
+}
+
+.p-flat-reward {
+  padding: 14px 0;
+  gap: 12px;
+}
+
+.p-flat-reward.is-featured {
+  padding-left: 14px;
+  margin-left: -14px;
+  border-left: 3px solid #d98a00;
+}
+
+.p-flat-reward.is-featured .p-redeem-left {
+  color: #b46900;
+}
+
+.p-redeem-btn.outline {
+  background: transparent;
+  color: var(--p-emerald);
+  border: 1.5px solid var(--p-emerald);
+}
+
+.p-flat-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--p-muted);
+  white-space: nowrap;
+}
+
+.p-flat-tag.green {
+  color: var(--p-green-lip);
+}
+
+/* Bottom Grab/Airbnb Action Strip */
+.p-bottom-bar {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--p-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.p-bottom-bar small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p-muted);
+}
+
+.p-bottom-bar b {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--p-ink);
+  line-height: 1.1;
+}
+
+.p-cta-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--p-emerald);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 0.1s ease, filter 0.14s ease;
+}
+
+.p-cta-inline:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.p-cta-inline:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.p-cta-inline:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.p-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--p-line);
+  background: transparent;
+  color: var(--p-ink);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .p-guest-split {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    min-height: auto;
+  }
+  .p-hero-elephant {
+    width: 150px;
+    height: 140px;
+  }
+  .p-hero-elephant img {
+    width: 132px;
+    height: 132px;
+  }
+  .p-sheet {
+    padding: 20px 18px 18px;
+    border-radius: 22px;
+  }
+}

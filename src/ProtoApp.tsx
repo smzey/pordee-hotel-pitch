@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Award, Calendar, Check, ChefHat, Coffee, Gift, Heart, LineChart, Minus, Plus, ShieldCheck, Sparkles, Ticket, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, Calendar, Check, ChefHat, Coffee, Gift, Heart, LineChart, Minus, Plus, ShieldCheck, Ticket, UserRound } from 'lucide-react';
 import { ForecastGraph } from './components/ForecastGraph';
 
 /*
@@ -241,55 +241,97 @@ export default function ProtoApp() {
       <main className="p-main" key={s.role + s.step}>
         {/* ======================= GUEST ======================= */}
         {s.role === 'guest' && (
-          <section className="p-guest">
-            <div className="p-phone">
-              <div className="p-phone-bar">
-                <div className="p-progress">
-                  {(['amenities', 'breakfast', 'checkout', 'rewards'] as const).map((st, i) => (
-                    <span
-                      key={st}
-                      className={
-                        s.step === 'profile'
-                          ? 'done'
-                          : st === s.step
-                            ? 'on'
-                            : ['amenities', 'breakfast', 'checkout', 'rewards'].indexOf(s.step) > i
-                              ? 'done'
-                              : ''
-                      }
-                    />
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  className={`p-profile-pill ${s.step === 'profile' ? 'on' : ''}`}
-                  onClick={() => set({ step: s.step === 'profile' ? 'amenities' : 'profile' })}
-                >
-                  <UserRound size={14} />
-                  {s.step === 'profile' ? 'กลับหน้าหลัก' : 'โปรไฟล์'}
-                </button>
+          <section className="p-guest-split">
+            {/* Left: Open Editorial Companion Stage (No box!) */}
+            <aside className="p-companion-stage">
+              <div className="p-stay-meta">
+                <span>ห้อง 204 · 2 ท่าน · 3 คืน</span>
+                <span>·</span>
+                <span>Lanna Boutique Chiang Mai</span>
               </div>
+
+              <div className="p-hero-elephant">
+                <div className={`p-hero-aura ${growth === 3 ? 'is-max' : growth >= 2 ? 'is-warm' : ''}`} />
+                <img
+                  src={growth >= 2 ? '/mascot/nong-pordee-happy.png' : '/mascot/nong-pordee-baby.png'}
+                  alt="น้องพอดี"
+                  className={`g${growth}`}
+                />
+              </div>
+
+              <div className="p-stage-caption">
+                <h2>{GROWTH[growth]}</h2>
+                <p>
+                  {daysPicked === 0
+                    ? 'ยังไม่เลือกอาหารเช้า — ไม่ติ๊กอาหารช้างจะไม่โต'
+                    : daysPicked === 3
+                      ? 'ครบ 3 วันแล้ว · พร้อมแลกพวงกุญแจช้างไม้หรือเลี้ยงต่อทริปหน้า'
+                      : `เลือกอาหารแล้ว ${daysPicked}/3 วัน · เหลืออีก ${3 - daysPicked} วันจะโตเต็มวัย`}
+                </p>
+                <div className="p-bar p-bar-lg">
+                  <i style={{ width: `${(daysPicked / 3) * 100}%` }} />
+                </div>
+              </div>
+
+              <div className="p-stage-metrics">
+                <div>
+                  <b className="num">{totalRoomSkipped}</b>
+                  <span>ชิ้นที่งดรับ</span>
+                </div>
+                <div>
+                  <b className="num">{thb(voucher)}</b>
+                  <span>ส่วนลดรอบหน้า</span>
+                </div>
+                <div>
+                  <b className="num">{availablePoints}</b>
+                  <span>แต้มน้องพอดี</span>
+                </div>
+              </div>
+            </aside>
+
+            {/* Right: Clean Single-Layer Hospitality Sheet (Hairlines, Zero Card-in-Card) */}
+            <div className="p-sheet">
+              <nav className="p-sheet-tabs" aria-label="ขั้นตอนแขก">
+                {(
+                  [
+                    ['amenities', '1. ของใช้'],
+                    ['breakfast', '2. อาหารเช้า'],
+                    ['rewards', '3. แลกแต้ม'],
+                    ['profile', 'โปรไฟล์'],
+                  ] as const
+                ).map(([st, label]) => (
+                  <button
+                    key={st}
+                    type="button"
+                    className={s.step === st || (s.step === 'checkout' && st === 'breakfast') ? 'on' : ''}
+                    onClick={() => set({ step: st })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </nav>
 
               {s.step === 'amenities' && (
                 <>
-                  <p className="p-eyebrow">ก่อนเข้าพัก · ห้อง 204 · 2 ท่าน · 3 คืน</p>
-                  <h1>เลือกจำนวนของใช้ที่ต้องการ</h1>
-                  <p className="p-muted">ปกติห้องจัดให้อย่างละ 2 ชุด · กด − เพื่อลดชิ้นที่ไม่ใช้และรับส่วนลด</p>
+                  <div className="p-sheet-head">
+                    <h1>เลือกจำนวนของใช้ที่ต้องการ</h1>
+                    <p className="p-muted">ห้องจัดให้อย่างละ 2 ชุด · ลดชิ้นที่ไม่ใช้เพื่อรับส่วนลดประมาณการ</p>
+                  </div>
 
-                  <div className="p-quick-row">
+                  <div className="p-inline-actions">
                     <button
                       type="button"
                       className={totalRoomSkipped === AMENITIES.length * MAX_ROOM_QTY ? 'on' : ''}
                       onClick={() => setAllAmenities(0)}
                     >
-                      งดรับทั้งหมด (0 ชุด)
+                      งดรับทั้งหมด (0)
                     </button>
                     <button
                       type="button"
                       className={totalRoomSkipped === 0 ? 'on' : ''}
                       onClick={() => setAllAmenities(MAX_ROOM_QTY)}
                     >
-                      รับครบมาตรฐาน (2 ชุด)
+                      รับมาตรฐาน (2)
                     </button>
                   </div>
 
@@ -304,10 +346,10 @@ export default function ProtoApp() {
                             <span>{a.title}</span>
                             <small className={skipped > 0 ? 'saved' : ''}>
                               {skipped === 0
-                                ? `รับครบมาตรฐาน ${MAX_ROOM_QTY} ชุด`
+                                ? `มาตรฐาน ${MAX_ROOM_QTY} ชุด`
                                 : need === 0
-                                  ? `งดรับทั้ง ${MAX_ROOM_QTY} ชุด · ลด ${thb(itemCredit)}`
-                                  : `รับ ${need} · งดรับ ${skipped} ชุด · ลด ${thb(itemCredit)}`}
+                                  ? `งดรับ ${MAX_ROOM_QTY} ชุด · ลด ${thb(itemCredit)}`
+                                  : `รับ ${need} · งด ${skipped} ชุด · ลด ${thb(itemCredit)}`}
                             </small>
                           </div>
                           <div className={`p-grab-qty ${skipped > 0 ? 'saved' : ''}`} role="group" aria-label={`จำนวน ${a.title}`}>
@@ -335,41 +377,26 @@ export default function ProtoApp() {
                       );
                     })}
                   </div>
-                  <div className="p-voucher">
+
+                  <div className="p-bottom-bar">
                     <div>
-                      ส่วนลดเข้าพักครั้งถัดไป
-                      <small>งดรับ {totalRoomSkipped} / {AMENITIES.length * MAX_ROOM_QTY} ชิ้น · ตัวอย่างประมาณการ</small>
+                      <small>ส่วนลดรอบหน้า (ประมาณการ)</small>
+                      <b className="num">{thb(voucher)}</b>
                     </div>
-                    <b className="num">{thb(voucher)}</b>
+                    <button type="button" className="p-cta-inline" onClick={() => set({ step: 'breakfast' })}>
+                      เลือกอาหารเช้า <ArrowRight size={17} />
+                    </button>
                   </div>
-                  <button type="button" className="p-cta" onClick={() => set({ step: 'breakfast' })}>
-                    ต่อไป: เลือกอาหารเช้า <ArrowRight size={18} />
-                  </button>
                 </>
               )}
 
               {s.step === 'breakfast' && (
                 <>
-                  <p className="p-eyebrow">ระหว่างเข้าพัก · เลือกทีละวัน</p>
-                  <h1>พรุ่งนี้เช้าทานอะไรดี?</h1>
-                  <div className="p-elephant-strip">
-                    <img
-                      src={growth >= 2 ? '/mascot/nong-pordee-happy.png' : '/mascot/nong-pordee-baby.png'}
-                      alt=""
-                      className={`g${growth}`}
-                    />
-                    <div>
-                      <b>น้องพอดี · {GROWTH[growth]}</b>
-                      <div className="p-bar">
-                        <i style={{ width: `${(daysPicked / 3) * 100}%` }} />
-                      </div>
-                      <small>
-                        {daysPicked === 0
-                          ? 'ยังไม่เลือกอาหาร · ไม่ติ๊กอาหารช้างจะไม่โต'
-                          : `เลือกอาหารแล้ว ${daysPicked}/3 วัน · ทุกวันที่เลือกช่วยเลี้ยงช้าง`}
-                      </small>
-                    </div>
+                  <div className="p-sheet-head">
+                    <h1>พรุ่งนี้เช้าทานอะไรดี?</h1>
+                    <p className="p-muted">เลือกทีละวัน (พักหลายคืน) · แตะซ้ำเพื่อยกเลิก · ไม่ติ๊กอาหารช้างไม่โต</p>
                   </div>
+
                   <div className="p-days">
                     {([1, 2, 3] as Day[]).map((d) => (
                       <button key={d} type="button" className={`${d === s.day ? 'on' : ''} ${s.meals[d] ? 'done' : ''}`} onClick={() => set({ day: d })}>
@@ -385,78 +412,72 @@ export default function ProtoApp() {
                       </button>
                     ))}
                   </div>
-                  <button type="button" className="p-cta" disabled={daysPicked === 0} onClick={sendToKitchen}>
-                    ส่งให้ครัว <ArrowRight size={18} />
-                  </button>
-                  <button type="button" className="p-link" onClick={() => set({ step: 'amenities' })}>
-                    ← กลับไปแก้ของใช้
-                  </button>
+
+                  <div className="p-bottom-bar">
+                    <div>
+                      <small>เลือกแล้ว {daysPicked}/3 วัน</small>
+                      <b className="num">+{earnedTripPoints} แต้ม</b>
+                    </div>
+                    <button type="button" className="p-cta-inline" disabled={daysPicked === 0} onClick={sendToKitchen}>
+                      ส่งให้ครัว <ArrowRight size={17} />
+                    </button>
+                  </div>
                 </>
               )}
 
               {s.step === 'checkout' && (
                 <>
-                  <p className="p-eyebrow">ส่งให้ครัวแล้ว ✓</p>
-                  <h1>{daysPicked === 3 ? 'น้องพอดีโตเต็มวัยแล้ว!' : `น้องพอดี · ${GROWTH[growth]}`}</h1>
-                  <div className="p-mascot">
-                    <img
-                      src={growth >= 2 ? '/mascot/nong-pordee-happy.png' : '/mascot/nong-pordee-baby.png'}
-                      alt="น้องพอดี"
-                      className={`g${growth}`}
-                    />
+                  <div className="p-sheet-head">
+                    <h1>ส่งเมนูให้ครัวแล้ว</h1>
+                    <p className="p-muted">ข้อมูลห้อง 204 ถูกส่งไปยังหน้าครัว &amp; แม่บ้านเรียบร้อย (จำลอง)</p>
                   </div>
-                  <div className="p-summary">
-                    <div>
-                      <span>อาหารเช้าที่เลือก</span>
-                      <b>{daysPicked}/3 วัน</b>
+
+                  <div className="p-list">
+                    <div className="p-row p-flat-kv">
+                      <span>อาหารเช้าที่บอกล่วงหน้า</span>
+                      <b className="num">{daysPicked}/3 วัน (+{earnedTripPoints} แต้ม)</b>
                     </div>
-                    <div>
-                      <span>งดของใช้</span>
-                      <b className="num">{totalRoomSkipped} ชิ้น</b>
+                    <div className="p-row p-flat-kv">
+                      <span>ของใช้ที่งดรับ</span>
+                      <b className="num">{totalRoomSkipped} ชิ้น (ส่วนลด {thb(voucher)})</b>
                     </div>
-                    <div>
-                      <span>ส่วนลดครั้งถัดไป</span>
-                      <b className="num">{thb(voucher)}</b>
+                    <div className="p-row p-flat-kv">
+                      <span>สถานะน้องพอดี</span>
+                      <b>{GROWTH[growth]}</b>
                     </div>
                   </div>
-                  <div className={`p-reward ${daysPicked === 3 ? 'on' : ''}`}>
-                    <Sparkles size={22} />
-                    <div>
-                      {daysPicked === 3 ? 'เช็กเอาต์รับพวงกุญแจช้างไม้' : `อีก ${3 - daysPicked} วัน รับพวงกุญแจช้างไม้`}
-                      <small>จากเศษไม้ของชุมชน · แนวคิดของรางวัลตัวอย่าง (ยังไม่ได้ยืนยันคู่ค้าจริง)</small>
-                    </div>
+
+                  <div className="p-bottom-bar">
+                    <button type="button" className="p-ghost-btn" onClick={() => set({ role: 'kitchen' })}>
+                      ดูฝั่งครัว &amp; แม่บ้าน
+                    </button>
+                    <button type="button" className="p-cta-inline" onClick={() => set({ step: 'rewards' })}>
+                      แลกแต้ม / เลี้ยงต่อ <ArrowRight size={17} />
+                    </button>
                   </div>
-                  <button type="button" className="p-cta" onClick={() => set({ step: 'rewards' })}>
-                    จัดการแต้ม: แลกรางวัล / เลี้ยงช้างต่อ <ArrowRight size={18} />
-                  </button>
-                  <button type="button" className="p-link" onClick={() => set({ role: 'kitchen' })}>
-                    ข้ามไปดูฝั่งครัว &amp; แม่บ้าน →
-                  </button>
                 </>
               )}
 
               {s.step === 'rewards' && (
                 <>
-                  <p className="p-eyebrow">จัดการแต้มน้องพอดี · ตัวอย่างในเดโม</p>
-                  <h1>ใช้แต้มแลก หรือเลี้ยงต่อ?</h1>
-
-                  <div className="p-pts-banner">
+                  <div className="p-sheet-head p-head-split">
                     <div>
-                      <span>แต้มสะสมของคุณ</span>
-                      <small>ทริปก่อน {BASE_CARRYOVER_POINTS} + ทริปนี้ +{earnedTripPoints} แต้ม</small>
+                      <h1>ใช้แต้มแลก หรือเลี้ยงต่อ?</h1>
+                      <p className="p-muted">ทริปก่อน {BASE_CARRYOVER_POINTS} + ทริปนี้ +{earnedTripPoints} · แนวคิดตัวอย่าง</p>
                     </div>
-                    <b className="num">{availablePoints} แต้ม</b>
+                    <div className="p-big-pts num">
+                      <b>{availablePoints}</b>
+                      <span>แต้ม</span>
+                    </div>
                   </div>
 
-                  {/* Option 1: Small local rewards */}
-                  <div className="p-prof-section">1. ใช้แต้มบางส่วนแลกรางวัลท้องถิ่น</div>
-                  <div className="p-redeem-list">
+                  <div className="p-list">
                     {SMALL_REWARDS.map((r) => {
                       const Icon = r.icon;
                       const done = s.redeemedIds.includes(r.id);
                       const can = availablePoints >= r.cost && !done;
                       return (
-                        <div key={r.id} className={`p-redeem-row ${done ? 'done' : ''}`}>
+                        <div key={r.id} className="p-row p-flat-reward">
                           <div className="p-redeem-left">
                             <Icon size={18} />
                             <div>
@@ -475,62 +496,59 @@ export default function ProtoApp() {
                         </div>
                       );
                     })}
+
+                    <div className="p-row p-flat-reward is-featured">
+                      <div className="p-redeem-left">
+                        <Award size={20} />
+                        <div>
+                          <b>พวงกุญแจช้างไม้แกะสลักเชียงใหม่</b>
+                          <small>
+                            {hasRedeemedElephant
+                              ? 'แลกแล้ว ✓ รับที่ฟรอนต์ตอนเช็กเอาต์'
+                              : 'ใช้แต้มทั้งหมด (250 แต้ม) · งานไม้ชุมชนปลอดพลาสติก'}
+                          </small>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className={`p-redeem-btn gold ${hasRedeemedElephant ? 'done' : ''}`}
+                        disabled={!hasRedeemedElephant && availablePoints < ELEPHANT_KEYCHAIN_COST}
+                        onClick={() => redeemReward('wooden-elephant', ELEPHANT_KEYCHAIN_COST)}
+                      >
+                        {hasRedeemedElephant
+                          ? 'แลกแล้ว ✓'
+                          : availablePoints >= ELEPHANT_KEYCHAIN_COST
+                            ? `แลก ${ELEPHANT_KEYCHAIN_COST}`
+                            : `ขาด ${ELEPHANT_KEYCHAIN_COST - availablePoints}`}
+                      </button>
+                    </div>
+
+                    <div className="p-row p-flat-reward">
+                      <div className="p-redeem-left">
+                        <Heart size={18} />
+                        <div>
+                          <b>เก็บแต้มไว้เลี้ยงน้องพอดีต่อทริปหน้า</b>
+                          <small>แต้มคงเหลือ {availablePoints} แต้มจะสะสมต่อในโปรไฟล์ข้ามทริป</small>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className={`p-redeem-btn ${s.keepRaising ? 'done' : 'outline'}`}
+                        onClick={chooseKeepRaising}
+                      >
+                        {s.keepRaising ? 'เลี้ยงต่อแล้ว ✓' : 'เลี้ยงต่อ'}
+                      </button>
+                    </div>
                   </div>
 
-                  {/* Option 2: Spend all points for Wooden Elephant Keychain */}
-                  <div className="p-prof-section">2. ใช้แต้มทั้งหมดแลกพวงกุญแจช้างไม้</div>
-                  <div className={`p-choice-card gold ${hasRedeemedElephant ? 'done' : ''}`}>
-                    <div className="p-redeem-left">
-                      <Award size={22} />
-                      <div>
-                        <b>พวงกุญแจช้างไม้แกะสลักเชียงใหม่</b>
-                        <small>
-                          {hasRedeemedElephant
-                            ? 'แลกแล้ว ✓ รับของที่ระลึกที่ฟรอนต์ตอนเช็กเอาต์'
-                            : 'ใช้ 250 แต้มแลกรับตอนเช็กเอาต์ · งานไม้ชุมชนปลอดพลาสติก'}
-                        </small>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      className={`p-redeem-btn gold ${hasRedeemedElephant ? 'done' : ''}`}
-                      disabled={!hasRedeemedElephant && availablePoints < ELEPHANT_KEYCHAIN_COST}
-                      onClick={() => redeemReward('wooden-elephant', ELEPHANT_KEYCHAIN_COST)}
-                    >
-                      {hasRedeemedElephant
-                        ? 'แลกแล้ว ✓'
-                        : availablePoints >= ELEPHANT_KEYCHAIN_COST
-                          ? `แลก ${ELEPHANT_KEYCHAIN_COST} แต้ม`
-                          : `ขาด ${ELEPHANT_KEYCHAIN_COST - availablePoints} แต้ม`}
+                  <div className="p-bottom-bar">
+                    <button type="button" className="p-ghost-btn" onClick={() => set({ step: 'profile' })}>
+                      ดูโปรไฟล์
+                    </button>
+                    <button type="button" className="p-cta-inline" onClick={() => set({ role: 'kitchen' })}>
+                      ดูฝั่งครัว &amp; แม่บ้าน <ArrowRight size={17} />
                     </button>
                   </div>
-
-                  {/* Option 3: Keep raising Nong PorDee next trip */}
-                  <div className="p-prof-section">3. หรือเก็บแต้มไว้เลี้ยงน้องช้างต่อ</div>
-                  <button
-                    type="button"
-                    className={`p-choice-card keep ${s.keepRaising ? 'done' : ''}`}
-                    onClick={chooseKeepRaising}
-                  >
-                    <div className="p-redeem-left">
-                      <Heart size={20} />
-                      <div>
-                        <b>{s.keepRaising ? 'เก็บแต้มเลี้ยงน้องพอดีต่อทริปหน้าแล้ว ✓' : 'เก็บแต้มทั้งหมดไว้เลี้ยงน้องพอดีต่อ'}</b>
-                        <small>แต้ม {availablePoints} แต้มจะอยู่ต่อในโปรไฟล์ เพื่อเลี้ยงน้องช้างข้ามทริป</small>
-                      </div>
-                    </div>
-                  </button>
-
-                  <p className="p-muted" style={{ fontSize: 11.5, marginTop: 10 }}>
-                    แนวคิดระบบแต้มและรางวัลตัวอย่าง (ยังไม่ได้ยืนยันคู่ค้าหรือการส่งมอบจริง)
-                  </p>
-
-                  <button type="button" className="p-cta" onClick={() => set({ role: 'kitchen' })}>
-                    ดูฝั่งครัว &amp; แม่บ้าน <ArrowRight size={18} />
-                  </button>
-                  <button type="button" className="p-link" onClick={() => set({ step: 'profile' })}>
-                    ดูแต้มและคูปองในโปรไฟล์ →
-                  </button>
                 </>
               )}
 
@@ -545,95 +563,75 @@ export default function ProtoApp() {
                       />
                     </div>
                     <div>
-                      <p className="p-eyebrow" style={{ marginBottom: 2 }}>PorDee Member · ทริปที่ 2</p>
-                      <h1 style={{ fontSize: 23 }}>คุณภานุ · ห้อง 204</h1>
-                      <p className="p-muted" style={{ marginTop: 2, fontSize: 12.5 }}>
-                        เชื่อมต่อ LINE OA · ข้อมูลตัวอย่างในเดโม
+                      <h1 style={{ fontSize: 24 }}>คุณภานุ · ห้อง 204</h1>
+                      <p className="p-muted" style={{ marginTop: 2, fontSize: 13 }}>
+                        PorDee Member · ทริปที่ 2 · LINE OA (ข้อมูลตัวอย่าง)
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-prof-stats">
-                    <div>
-                      <b className="num">{totalRoomSkipped + 6} ชิ้น</b>
-                      <span>งดพลาสติกสะสม</span>
+                  <div className="p-list">
+                    <div className="p-row p-flat-reward">
+                      <div className="p-redeem-left">
+                        <Ticket size={18} />
+                        <div>
+                          <b>ส่วนลดเข้าพักครั้งถัดไป {thb(voucher)}</b>
+                          <small>งดของใช้ {totalRoomSkipped} ชิ้น · ตัวอย่างประมาณการ</small>
+                        </div>
+                      </div>
+                      <span className="p-flat-tag">รอใช้</span>
                     </div>
-                    <div>
-                      <b className="num">{availablePoints}</b>
-                      <span>แต้มน้องพอดี</span>
+
+                    <div className="p-row p-flat-reward">
+                      <div className="p-redeem-left">
+                        <Award size={18} />
+                        <div>
+                          <b>พวงกุญแจช้างไม้แกะสลักเชียงใหม่</b>
+                          <small>
+                            {hasRedeemedElephant
+                              ? 'แลกแล้ว ✓ รับตอนเช็กเอาต์'
+                              : availablePoints >= ELEPHANT_KEYCHAIN_COST
+                                ? 'แต้มครบ 250 แต้มแล้ว · กดแลกได้ทันที'
+                                : `สะสมอีก ${ELEPHANT_KEYCHAIN_COST - availablePoints} แต้ม (แนวคิดตัวอย่าง)`}
+                          </small>
+                        </div>
+                      </div>
+                      <span className={`p-flat-tag ${hasRedeemedElephant ? 'green' : ''}`}>
+                        {hasRedeemedElephant ? 'แลกแล้ว' : `${availablePoints}/250`}
+                      </span>
                     </div>
-                    <div>
-                      <b className="num">{thb(voucher)}</b>
-                      <span>ส่วนลดรอใช้</span>
+
+                    <div className="p-row p-flat-reward">
+                      <div className="p-redeem-left">
+                        <Calendar size={17} />
+                        <div>
+                          <b>Lanna Boutique Chiang Mai (ทริปนี้)</b>
+                          <small>งดของใช้ {totalRoomSkipped} ชิ้น · อาหาร {daysPicked}/3 วัน</small>
+                        </div>
+                      </div>
+                      <span className="p-flat-tag">กำลังพัก</span>
+                    </div>
+
+                    <div className="p-row p-flat-reward">
+                      <div className="p-redeem-left">
+                        <Calendar size={17} />
+                        <div>
+                          <b>Nimman Heritage Hotel · พ.ย. 2026</b>
+                          <small>2 คืน · งดของใช้ 6 ชิ้น · บอกเมนู 2/2 วัน (+100 แต้ม)</small>
+                        </div>
+                      </div>
+                      <span className="p-flat-tag">เสร็จสิ้น</span>
                     </div>
                   </div>
 
-                  <div className="p-elephant-strip" style={{ marginTop: 14 }}>
-                    <img
-                      src={growth >= 2 ? '/mascot/nong-pordee-happy.png' : '/mascot/nong-pordee-baby.png'}
-                      alt="น้องพอดี"
-                      className={`g${growth}`}
-                    />
-                    <div style={{ flex: 1 }}>
-                      <b>น้องพอดีของฉัน · {GROWTH[growth]}</b>
-                      <div className="p-bar">
-                        <i style={{ width: `${(daysPicked / 3) * 100}%` }} />
-                      </div>
-                      <small>
-                        {daysPicked === 0
-                          ? 'ยังไม่เลือกอาหารในทริปนี้ (ช้างยังไม่โต)'
-                          : `ทริปนี้เลือกอาหารแล้ว ${daysPicked}/3 วัน`}
-                      </small>
-                    </div>
+                  <div className="p-bottom-bar">
+                    <button type="button" className="p-ghost-btn" onClick={() => set({ step: 'amenities' })}>
+                      <ArrowLeft size={15} /> แก้ทริปนี้
+                    </button>
+                    <button type="button" className="p-cta-inline" onClick={() => set({ step: 'rewards' })}>
+                      แลกแต้ม / เลี้ยงต่อ <ArrowRight size={17} />
+                    </button>
                   </div>
-
-                  <div className="p-prof-section">คูปองและของรางวัลของฉัน</div>
-                  <div className="p-wallet">
-                    <div className="p-wallet-card">
-                      <Ticket size={18} />
-                      <div>
-                        <b>ส่วนลดเข้าพักครั้งถัดไป {thb(voucher)}</b>
-                        <small>จากการงดของใช้ห้อง 204 ({totalRoomSkipped} ชิ้น) · ตัวอย่างประมาณการ</small>
-                      </div>
-                    </div>
-                    <div className={`p-wallet-card ${daysPicked === 3 ? 'gold' : ''}`}>
-                      <Award size={18} />
-                      <div>
-                        <b>พวงกุญแจช้างไม้แกะสลักเชียงใหม่</b>
-                        <small>
-                          {daysPicked === 3
-                            ? 'พร้อมรับที่ฟรอนต์ตอนเช็กเอาต์ ✓ (แนวคิดตัวอย่าง)'
-                            : `เลือกอาหารเพิ่มอีก ${3 - daysPicked} วันเพื่อปลดล็อก (แนวคิดตัวอย่าง)`}
-                        </small>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="p-prof-section">ประวัติการเข้าพัก (ตัวอย่าง)</div>
-                  <div className="p-history">
-                    <div>
-                      <Calendar size={15} />
-                      <div>
-                        <b>Lanna Boutique Chiang Mai (ทริปนี้)</b>
-                        <small>ห้อง 204 · งดของใช้ {totalRoomSkipped} ชิ้น · อาหาร {daysPicked}/3 วัน</small>
-                      </div>
-                    </div>
-                    <div>
-                      <Calendar size={15} />
-                      <div>
-                        <b>Nimman Heritage Hotel · พ.ย. 2026</b>
-                        <small>2 คืน · งดของใช้ 6 ชิ้น · บอกเมนูครบ 2/2 วัน</small>
-                      </div>
-                    </div>
-                  </div>
-
-                  <button type="button" className="p-cta" onClick={() => set({ step: 'rewards' })}>
-                    แลกแต้ม ({availablePoints}) / เลี้ยงน้องต่อ <ArrowRight size={17} />
-                  </button>
-                  <button type="button" className="p-link" onClick={() => set({ step: 'amenities' })}>
-                    <ArrowLeft size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-                    กลับไปจัดการทริปนี้
-                  </button>
                 </>
               )}
             </div>
