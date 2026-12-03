@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, ChefHat, LineChart, Minus, Plus, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, Calendar, Check, ChefHat, LineChart, Minus, Plus, ShieldCheck, Sparkles, Ticket, UserRound } from 'lucide-react';
 import { ForecastGraph } from './components/ForecastGraph';
 
 /*
@@ -9,7 +9,7 @@ import { ForecastGraph } from './components/ForecastGraph';
  */
 
 type Role = 'guest' | 'kitchen' | 'manager';
-type GuestStep = 'amenities' | 'breakfast' | 'checkout';
+type GuestStep = 'amenities' | 'breakfast' | 'checkout' | 'profile';
 type Day = 1 | 2 | 3;
 type DayMode = 'normal' | 'rainy' | 'festival';
 type HotelSize = 30 | 45 | 80;
@@ -202,10 +202,31 @@ export default function ProtoApp() {
         {s.role === 'guest' && (
           <section className="p-guest">
             <div className="p-phone">
-              <div className="p-progress">
-                {(['amenities', 'breakfast', 'checkout'] as GuestStep[]).map((st, i) => (
-                  <span key={st} className={st === s.step ? 'on' : (['amenities', 'breakfast', 'checkout'].indexOf(s.step) > i ? 'done' : '')} />
-                ))}
+              <div className="p-phone-bar">
+                <div className="p-progress">
+                  {(['amenities', 'breakfast', 'checkout'] as const).map((st, i) => (
+                    <span
+                      key={st}
+                      className={
+                        s.step === 'profile'
+                          ? 'done'
+                          : st === s.step
+                            ? 'on'
+                            : ['amenities', 'breakfast', 'checkout'].indexOf(s.step) > i
+                              ? 'done'
+                              : ''
+                      }
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className={`p-profile-pill ${s.step === 'profile' ? 'on' : ''}`}
+                  onClick={() => set({ step: s.step === 'profile' ? 'amenities' : 'profile' })}
+                >
+                  <UserRound size={14} />
+                  {s.step === 'profile' ? 'กลับหน้าหลัก' : 'โปรไฟล์'}
+                </button>
               </div>
 
               {s.step === 'amenities' && (
@@ -357,6 +378,100 @@ export default function ProtoApp() {
                   </button>
                   <button type="button" className="p-link" onClick={() => set({ step: 'breakfast' })}>
                     ← แก้อาหารเช้า
+                  </button>
+                </>
+              )}
+
+              {s.step === 'profile' && (
+                <>
+                  <div className="p-prof-head">
+                    <div className="p-avatar">
+                      <img
+                        src={growth === 1 ? '/mascot/nong-pordee-baby.png' : '/mascot/nong-pordee-happy.png'}
+                        alt="โปรไฟล์แขก"
+                      />
+                    </div>
+                    <div>
+                      <p className="p-eyebrow" style={{ marginBottom: 2 }}>PorDee Member · ทริปที่ 2</p>
+                      <h1 style={{ fontSize: 23 }}>คุณภานุ · ห้อง 204</h1>
+                      <p className="p-muted" style={{ marginTop: 2, fontSize: 12.5 }}>
+                        เชื่อมต่อ LINE OA · ข้อมูลตัวอย่างในเดโม
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-prof-stats">
+                    <div>
+                      <b className="num">{totalRoomSkipped + 6} ชิ้น</b>
+                      <span>งดพลาสติกสะสม</span>
+                    </div>
+                    <div>
+                      <b className="num">{daysPicked + 2} วัน</b>
+                      <span>บอกเมนูอาหาร</span>
+                    </div>
+                    <div>
+                      <b className="num">{thb(voucher)}</b>
+                      <span>ส่วนลดรอใช้</span>
+                    </div>
+                  </div>
+
+                  <div className="p-elephant-strip" style={{ marginTop: 14 }}>
+                    <img
+                      src={growth === 1 ? '/mascot/nong-pordee-baby.png' : '/mascot/nong-pordee-happy.png'}
+                      alt="น้องพอดี"
+                      className={`g${growth}`}
+                    />
+                    <div style={{ flex: 1 }}>
+                      <b>น้องพอดีของฉัน · {GROWTH[growth]}</b>
+                      <div className="p-bar">
+                        <i style={{ width: `${(daysPicked / 3) * 100}%` }} />
+                      </div>
+                      <small>ทริปนี้เลือกอาหารแล้ว {daysPicked}/3 วัน</small>
+                    </div>
+                  </div>
+
+                  <div className="p-prof-section">คูปองและของรางวัลของฉัน</div>
+                  <div className="p-wallet">
+                    <div className="p-wallet-card">
+                      <Ticket size={18} />
+                      <div>
+                        <b>ส่วนลดเข้าพักครั้งถัดไป {thb(voucher)}</b>
+                        <small>จากการงดของใช้ห้อง 204 ({totalRoomSkipped} ชิ้น) · ตัวอย่างประมาณการ</small>
+                      </div>
+                    </div>
+                    <div className={`p-wallet-card ${daysPicked === 3 ? 'gold' : ''}`}>
+                      <Award size={18} />
+                      <div>
+                        <b>พวงกุญแจช้างไม้แกะสลักเชียงใหม่</b>
+                        <small>
+                          {daysPicked === 3
+                            ? 'พร้อมรับที่ฟรอนต์ตอนเช็กเอาต์ ✓ (แนวคิดตัวอย่าง)'
+                            : `เลือกอาหารเพิ่มอีก ${3 - daysPicked} วันเพื่อปลดล็อก (แนวคิดตัวอย่าง)`}
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-prof-section">ประวัติการเข้าพัก (ตัวอย่าง)</div>
+                  <div className="p-history">
+                    <div>
+                      <Calendar size={15} />
+                      <div>
+                        <b>Lanna Boutique Chiang Mai (ทริปนี้)</b>
+                        <small>ห้อง 204 · งดของใช้ {totalRoomSkipped} ชิ้น · อาหาร {daysPicked}/3 วัน</small>
+                      </div>
+                    </div>
+                    <div>
+                      <Calendar size={15} />
+                      <div>
+                        <b>Nimman Heritage Hotel · พ.ย. 2026</b>
+                        <small>2 คืน · งดของใช้ 6 ชิ้น · บอกเมนูครบ 2/2 วัน</small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="button" className="p-cta" onClick={() => set({ step: 'amenities' })}>
+                    <ArrowLeft size={17} /> กลับไปจัดการทริปนี้
                   </button>
                 </>
               )}
