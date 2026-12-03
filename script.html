@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>PorDee — Stage Pitch Script (5:00)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0e1915;
+        --card: #15251f;
+        --line: #233c32;
+        --ink: #f3f7f4;
+        --muted: #99b2a7;
+        --accent: #58cc02;
+        --gold: #ffc800;
+        --fs: 19px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'IBM Plex Sans Thai', -apple-system, sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 16px;
+        background: rgba(14, 25, 21, 0.94);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--line);
+      }
+      .timer {
+        font-variant-numeric: tabular-nums;
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--accent);
+      }
+      .timer.warn {
+        color: var(--gold);
+      }
+      .timer.over {
+        color: #ff5c5c;
+      }
+      .controls {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      button {
+        font-family: inherit;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 10px;
+        padding: 7px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button.go {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #0b1913;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 18px 16px 80px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .slide {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px 20px;
+        transition: border-color 0.15s ease, opacity 0.15s ease;
+      }
+      .slide.active {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .slide.done {
+        opacity: 0.5;
+      }
+      .s-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .s-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--accent);
+      }
+      .s-time {
+        font-variant-numeric: tabular-nums;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--muted);
+      }
+      .cue {
+        display: inline-block;
+        margin-bottom: 8px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      .body {
+        font-size: var(--fs);
+        margin: 0;
+      }
+      .body p {
+        margin: 0 0 10px;
+      }
+      .body p:last-child {
+        margin-bottom: 0;
+      }
+      .body strong {
+        color: #ffffff;
+      }
+      .plan-tabs {
+        display: flex;
+        gap: 8px;
+        margin: 8px 0 12px;
+      }
+      .plan-tabs button.on {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #2c1800;
+      }
+      .hidden {
+        display: none;
+      }
+      .qa {
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .qa b {
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <div id="timer" class="timer">05:00</div>
+      <div class="controls">
+        <button id="toggleBtn" class="go" type="button">เริ่มจับเวลา</button>
+        <button id="resetBtn" type="button">รีเซ็ต</button>
+        <button id="fsDown" type="button" aria-label="ลดขนาดตัวอักษร">A−</button>
+        <button id="fsUp" type="button" aria-label="เพิ่มขนาดตัวอักษร">A+</button>
+      </div>
+    </header>
+
+    <main id="deck">
+      <section class="slide active">
+        <div class="s-head">
+          <span class="s-title">Slide 1 · Cover</span>
+          <span class="s-time">0:00 – 0:15 (15 วิ)</span>
+        </div>
+        <div class="body">
+          <p>สวัสดีครับคณะกรรมการทุกท่าน พวกเรา <strong>ทีม 07 Nexus</strong> จากโจทย์ <strong>C03 Tourism Entrepreneurship &amp; Waste Innovation</strong> ครับ</p>
+          <p>วันนี้เรามาพร้อมกับ <strong>“พอดี” (PorDee)</strong> แพลตฟอร์มช่วยโรงแรมลดขยะตั้งแต่ก่อนเกิด ด้วยการเปลี่ยนจากการ <strong>“เตรียมเผื่อ”</strong> เป็นการ <strong>“เตรียมให้พอดี”</strong> ครับ</p>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="s-head">
+          <span class="s-title">Slide 2 · Problem</span>
+          <span class="s-time">0:15 – 0:55 (40 วิ)</span>
+        </div>
+        <span class="cue">[กดสไลด์ 2 · ชี้คำว่า “เผื่อ” และเลข 66.89%]</span>
+        <div class="body">
+          <p>ปัญหาขยะในโรงแรมไม่ได้เริ่มที่แขกทิ้งไม่ลงถังครับ แต่มันเริ่มจากคำเดียวคือคำว่า <strong>“เผื่อ”</strong></p>
+          <p>จากข้อมูลองค์ประกอบขยะชุมชน <strong>66.89%</strong> คือขยะอาหารและพลาสติกใช้ครั้งเดียว ซึ่งในโรงแรมเกิดขึ้นทุกวัน 2 จุดหลักๆ คือ</p>
+          <p>หนึ่ง <strong>บุฟเฟต์อาหารเช้าที่ครัวต้องทำเผื่อไว้เยอะๆ</strong> เพราะกลัวไม่พอ สุดท้ายเหลือทิ้งทุกสาย</p>
+          <p>สอง <strong>ของใช้ครั้งเดียวทิ้งในห้องพัก</strong> ทั้งแปรงสีฟัน รองเท้าแตะ ขวดน้ำพลาสติก ที่แม่บ้านวางเผื่อไว้ทุกห้อง ทั้งที่แขกหลายคนพกมาเอง</p>
+          <p>ทั้งๆ ที่โรงแรม <strong>มีข้อมูลการจองอยู่แล้ว แต่ยังไม่ได้เอามาใช้ลดขยะก่อนเกิดจริงครับ</strong></p>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="s-head">
+          <span class="s-title">Slide 3 · Solution</span>
+          <span class="s-time">0:55 – 1:45 (50 วิ)</span>
+        </div>
+        <span class="cue">[กดสไลด์ 3 · ชี้โฟลว์ 5 วงกลมจากซ้ายไปขวา]</span>
+        <div class="body">
+          <p><strong>PorDee</strong> จึงเข้ามาแก้ตรงต้นทางครับ ด้วยหลักง่ายๆ คือ <strong>“ให้แขกบอก แล้วให้ระบบช่วยเตรียมให้พอดี”</strong> ลูปการทำงานมี 5 ขั้นตอนครับ:</p>
+          <p>1. หลังแขกจองห้อง ระบบส่งลิงก์ไปกับ <strong>อีเมลยืนยันการจอง</strong> ไม่ต้องโหลดแอป</p>
+          <p>2. ก่อนเข้าพัก แขกเลือกจำนวน <strong>ของใช้ในห้องพัก</strong> ที่ต้องการจริงแบบปุ่มบวกลบ ลดชิ้นที่ไม่ใช้เพื่อรับส่วนลดครั้งถัดไป</p>
+          <p>3. ระหว่างพัก แขกแตะเลือก <strong>อาหารเช้าแบบวันต่อวัน</strong> โดยทุกวันที่เลือก จะช่วยเลี้ยงมาสคอต <strong>“น้องพอดี”</strong> ให้โตขึ้นครับ ถ้าไม่ติ๊ก ช้างก็ไม่โต</p>
+          <p>4. ระบบนำข้อมูลการจอง ตัวเลือกแขก ฤดูกาล และเทศกาล มาคำนวณเป็นใบสั่งเตรียมอาหารและของใช้ ส่งให้ครัวทาง <strong>LINE OA ทุกเช้า</strong> พร้อมแจ้งเตือนวัตถุดิบใกล้หมดอายุให้หัวหน้าครัวอนุมัติเมนูพิเศษ</p>
+          <p>5. และเมื่อสะสมแต้มครบ แขกเลือกรับ <strong>พวงกุญแจช้างจากเศษไม้บ้านถวาย</strong> เป็นของที่ระลึกที่ไม่สร้างขยะ และส่งรายได้กลับสู่ชุมชนเชียงใหม่ครับ</p>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="s-head">
+          <span class="s-title">Slide 4 · Prototype &amp; Tech (1 นาที)</span>
+          <span class="s-time">1:45 – 2:45 (1:00)</span>
+        </div>
+        <div class="plan-tabs">
+          <button id="btnPlanA" class="on" type="button">Plan A: วิดีโอ / กดเว็บจริง</button>
+          <button id="btnPlanB" type="button">Plan B: สำรอง (เน็ตหลุด)</button>
+        </div>
+        <div id="planA" class="body">
+          <span class="cue">[กดสไลด์ 4 · เล่นวิดีโอ 28 วิ หรือสลับไปหน้าเว็บจริง]</span>
+          <p>นี่คือ <strong>Functional Prototype</strong> เว็บแอปที่ใช้งานได้จริงครับ เราออกแบบเป็น 3 บทบาทบนข้อมูลจำลองโรงแรมบูทีก 45 ห้อง</p>
+          <p><strong>หน้าแขก (20 วิ):</strong> แขกกดลดจำนวนแปรงสีฟันหรือขวดพลาสติกได้ทันทีแบบ Grab รับส่วนลดประมาณการ จากนั้นเลือกอาหารเช้ารายวันแบบเห็นรูปจานจริง น้องพอดีจะโตตามวันที่เลือก และเลือกได้ว่าจะเอาแต้มแลกของชุมชน แลกพวงกุญแจช้างไม้ หรือเก็บไว้เลี้ยงต่อทริปหน้า</p>
+          <p><strong>หน้าครัว &amp; แม่บ้าน (25 วิ):</strong> ข้อมูลจากแขกจะไหลมาอัปเดตหน้าครัวทันทีครับ แสดงปริมาณอาหารเช้าที่ต้องเตรียมเทียบกับที่เคยทำเผื่อ กราฟพยากรณ์ตามวันปกติ วันฝนตก หรือเทศกาลยี่เป็ง รายการของใช้ที่แม่บ้านไม่ต้องจัดลงห้อง และจุดให้หัวหน้าครัวกรอกของเหลือตอน 10 โมงครึ่งเพื่อปรับสูตรวันถัดไป</p>
+          <p><strong>เทคโนโลยี (15 วิ):</strong> ในต้นแบบวันนี้เราใช้ระบบพยากรณ์แบบ <strong>Rule-based</strong> ก่อน และในเดือนที่ 4–9 เมื่อได้ข้อมูลจริงจากการทดลอง จะนำไปพัฒนาเป็น <strong>โมเดล ML</strong> ครับ</p>
+        </div>
+        <div id="planB" class="body hidden">
+          <span class="cue">[แผนสำรอง 1 นาที · พูดค้างหน้าสไลด์ 4 ได้เลย]</span>
+          <p>สำหรับต้นแบบที่เราสร้างเสร็จแล้ว เป็นเว็บแอปที่แขกเปิดผ่านลิงก์ได้ทันทีโดยไม่ต้องโหลดแอป แบ่งการทำงานเป็น 3 หน้าชัดเจนครับ</p>
+          <p><strong>หนึ่ง หน้าแขก</strong> รับข้อมูลเข้า 2 ส่วน คือจำนวนของใช้ห้องพักที่ต้องการจริง และอาหารเช้ารายวัน โดยมีเกมเลี้ยงช้าง “น้องพอดี” เป็นแรงจูงใจให้แขกมีส่วนร่วมต่อเนื่อง</p>
+          <p><strong>สอง ระบบพยากรณ์ตรงกลาง</strong> ช่วงต้นแบบทำงานแบบ Rule-based คำนวณจากยอดจอง ตัวเลือกแขก สภาพอากาศ และเทศกาล เพื่อลดความซับซ้อนและเริ่มใช้ได้ทันที ก่อนอัปเกรดเป็นโมเดล ML ในเดือนที่ 4–9 เมื่อมีข้อมูลจริงเพียงพอ</p>
+          <p><strong>สาม ผลลัพธ์ฝั่งปฏิบัติการ</strong> สรุปเป็นข้อความสั้นๆ ส่งให้ครัวทาง <strong>LINE OA ทุกเช้า</strong> พร้อมแดชบอร์ดแจ้งจำนวนจานอาหาร จำนวนของใช้ห้องพัก และแจ้งเตือนวัตถุดิบใกล้หมดอายุ โดยทั้งหมดนี้จำลองบนโรงแรมบูทีก 45 ห้อง และยังเป็นค่าประมาณการที่รอพิสูจน์จริงในขั้นทดลองครับ</p>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="s-head">
+          <span class="s-title">Slide 5 · Impact &amp; Value</span>
+          <span class="s-time">2:45 – 3:35 (50 วิ)</span>
+        </div>
+        <span class="cue">[กดสไลด์ 5 · ชี้ตัวเลข 3 ก้อนบน แล้วกวาดลง 4 กล่องล่าง]</span>
+        <div class="body">
+          <p>จากต้นแบบจำลองบนโรงแรมบูทีก <strong>45 ห้องในเชียงใหม่</strong> ตัวเลขด้านบนเป็น <strong>ค่าประมาณการต่อเดือนที่ยังไม่ได้วัดจริง</strong> ครับ</p>
+          <p>ลดอาหารที่เตรียมเกินได้ประมาณ <strong>225 กิโลกรัมต่อเดือน</strong> (หรือราว 2.7 ตันต่อปี) ลดของใช้พลาสติกครั้งเดียวทิ้งได้ราว <strong>60 ชิ้นต่อวัน</strong> (ประมาณ 1,800 ชิ้นต่อเดือน)</p>
+          <p>และช่วยโรงแรม <strong>ประหยัดสุทธิประมาณ 19,010 บาทต่อเดือน</strong> ซึ่งคำนวณจากยอดประหยัดรวม 24,500 บาท หักงบรางวัลชุมชน 4,500 บาท และค่าบริการ PorDee 990 บาทเรียบร้อยแล้วครับ</p>
+          <p>ทำให้เกิด <strong>Win-Win 4 ฝ่าย</strong>: โรงแรมลดต้นทุน, ครัวและแม่บ้านทำงานง่ายขึ้นผ่าน LINE OA, นักท่องเที่ยวได้ของที่ตรงใจพร้อมรางวัล, และชุมชนบ้านถวายมีรายได้จากพวงกุญแจเศษไม้ครับ</p>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="s-head">
+          <span class="s-title">Slide 6 · Feasibility &amp; Scale</span>
+          <span class="s-time">3:35 – 4:45 (1:10)</span>
+        </div>
+        <span class="cue">[กดสไลด์ 6 · ชี้ 4 การ์ดบน แล้วไล่ไทม์ไลน์ 1 → 5]</span>
+        <div class="body">
+          <p>ทำไมโมเดลนี้ถึงนำไปใช้ได้จริงตั้งแต่วันแรกครับ? เพราะโรงแรม <strong>ใช้ข้อมูลการจองเดิมได้เลย</strong> แขกใช้งานผ่านลิงก์ <strong>ไม่ต้องโหลดแอป</strong> ค่าบริการเพียง <strong>990 บาทต่อเดือน</strong> เทียบกับมูลค่าประหยัดประมาณการเกือบ 20,000 บาท และดูแลข้อมูลแขกสอดคล้องกับ <strong>PDPA</strong> ครับ</p>
+          <p>แผนการลงมือทำของเราแบ่งเป็น 5 ขั้นชัดเจน: <strong>1) เดือนที่ 1–3</strong> นำร่อง 5–10 โรงแรมในเชียงใหม่ด้วยแคมเปญ <strong>ทดลองใช้ฟรี 14 วัน</strong> · <strong>2) วัดผลก่อนและหลังจริง</strong> ด้วยการชั่งน้ำหนักขยะสัปดาห์ที่ 1 เทียบสัปดาห์ที่ 2 ก่อนเก็บเงิน · <strong>3) เดือนที่ 4–9</strong> นำข้อมูลขยะจริงที่ได้รับอนุญาตมาพัฒนา <strong>โมเดล ML</strong> · <strong>4) เชื่อมระบบ PMS</strong> ดึงยอดจองอัตโนมัติ · และ <strong>5) ปีที่ 2 เป็นต้นไป</strong> ขยายผลสู่เชียงใหม่และเมืองท่องเที่ยวอื่นผ่าน <strong>สมาคมโรงแรมไทย ภาคเหนือ, ชุมชนบ้านถวาย, ททท., CMU Tourism-Zero และเทศบาลนครเชียงใหม่</strong> ครับ</p>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="s-head">
+          <span class="s-title">Slide 7 · Closing</span>
+          <span class="s-time">4:45 – 5:00 (15 วิ)</span>
+        </div>
+        <span class="cue">[กดสไลด์ 7 · ยิ้มและสบตากรรมการ]</span>
+        <div class="body">
+          <p>เพราะ <strong>Zero Waste ที่ยั่งยืน ไม่ได้เริ่มจากการแยกขยะที่ปลายทาง แต่เริ่มจากการ “เตรียมให้พอดี” ตั้งแต่ก่อนเกิดขยะครับ</strong></p>
+          <p><strong>PorDee — เตรียมให้พอดี ไม่เหลือทิ้ง</strong> ขอบคุณครับ!</p>
+        </div>
+      </section>
+
+      <section class="slide qa">
+        <div class="s-head">
+          <span class="s-title">Q&amp;A Cheat Sheet (3 นาที)</span>
+          <span class="s-time">ตอบไว</span>
+        </div>
+        <p><b>Q: ทดลองฟรี 14 วันวัดยังไง?</b> — สัปดาห์ที่ 1 ชั่งน้ำหนักขยะอาหารเช้าทุกวันตอน 10:30 น. (ก่อนใช้) สัปดาห์ที่ 2 ใช้ PorDee ฟรีแล้วชั่งเทียบเป็น กก./จำนวนแขก ถ้าคุ้มกว่า 990 บาท/เดือนค่อยจ่าย ไม่งั้น 0 บาท</p>
+        <p><b>Q: ถ้าแขกไม่กรอกล่ะ?</b> — แขกที่กรอกให้ข้อมูลตรงๆ แขกที่ไม่ได้กรอกระบบคำนวณจากฐานยอดจอง+ฤดูกาล/เทศกาล+ค่าเฉลี่ยของเหลือวันก่อนแทน</p>
+        <p><b>Q: ทำไมไม่ขายช้าง / ไม่สร้างขยะเพิ่ม?</b> — ไม่มีการขายช้างครับ น้องพอดีเป็นมาสคอตสะสมแต้ม ส่วนของรางวัลทำจากเศษไม้เหลือทิ้งของชุมชนบ้านถวาย ปลอดพลาสติก 100%</p>
+      </section>
+    </main>
+
+    <script>
+      let remain = 300;
+      let iv = null;
+      let fs = 19;
+      const timerEl = document.getElementById('timer');
+      const toggleBtn = document.getElementById('toggleBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      function renderTimer() {
+        const neg = remain < 0;
+        const abs = Math.abs(remain);
+        const m = String(Math.floor(abs / 60)).padStart(2, '0');
+        const s = String(abs % 60).padStart(2, '0');
+        timerEl.textContent = (neg ? '-' : '') + m + ':' + s;
+        timerEl.className = 'timer' + (remain <= 0 ? ' over' : remain <= 45 ? ' warn' : '');
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        if (iv) {
+          clearInterval(iv);
+          iv = null;
+          toggleBtn.textContent = 'เล่นต่อ';
+        } else {
+          toggleBtn.textContent = 'หยุดชั่วคราว';
+          iv = setInterval(() => {
+            remain -= 1;
+            renderTimer();
+          }, 1000);
+        }
+      });
+
+      resetBtn.addEventListener('click', () => {
+        if (iv) clearInterval(iv);
+        iv = null;
+        remain = 300;
+        toggleBtn.textContent = 'เริ่มจับเวลา';
+        renderTimer();
+      });
+
+      document.getElementById('fsUp').addEventListener('click', () => {
+        fs = Math.min(28, fs + 2);
+        document.documentElement.style.setProperty('--fs', fs + 'px');
+      });
+      document.getElementById('fsDown').addEventListener('click', () => {
+        fs = Math.max(14, fs - 2);
+        document.documentElement.style.setProperty('--fs', fs + 'px');
+      });
+
+      const btnA = document.getElementById('btnPlanA');
+      const btnB = document.getElementById('btnPlanB');
+      const planA = document.getElementById('planA');
+      const planB = document.getElementById('planB');
+      btnA.addEventListener('click', (e) => {
+        e.stopPropagation();
+        btnA.classList.add('on');
+        btnB.classList.remove('on');
+        planA.classList.remove('hidden');
+        planB.classList.add('hidden');
+      });
+      btnB.addEventListener('click', (e) => {
+        e.stopPropagation();
+        btnB.classList.add('on');
+        btnA.classList.remove('on');
+        planB.classList.remove('hidden');
+        planA.classList.add('hidden');
+      });
+
+      // Tap any slide card to highlight current beat
+      const cards = Array.from(document.querySelectorAll('.slide'));
+      cards.forEach((card, idx) => {
+        card.addEventListener('click', () => {
+          cards.forEach((c, j) => {
+            c.classList.toggle('active', j === idx);
+            c.classList.toggle('done', j < idx);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
