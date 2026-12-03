@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Award, Calendar, Check, ChefHat, LineChart, Minus, Plus, ShieldCheck, Sparkles, Ticket, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, Calendar, Check, ChefHat, Coffee, Gift, Heart, LineChart, Minus, Plus, ShieldCheck, Sparkles, Ticket, UserRound } from 'lucide-react';
 import { ForecastGraph } from './components/ForecastGraph';
 
 /*
@@ -9,7 +9,7 @@ import { ForecastGraph } from './components/ForecastGraph';
  */
 
 type Role = 'guest' | 'kitchen' | 'manager';
-type GuestStep = 'amenities' | 'breakfast' | 'checkout' | 'profile';
+type GuestStep = 'amenities' | 'breakfast' | 'checkout' | 'rewards' | 'profile';
 type Day = 1 | 2 | 3;
 type DayMode = 'normal' | 'rainy' | 'festival';
 type HotelSize = 30 | 45 | 80;
@@ -46,8 +46,16 @@ const EXPIRING = [
   { id: 'milk', item: 'นมสด 3 ลิตร', left: 'เหลือ 30 ชม.', menu: 'แพนเค้กนมสด' },
 ];
 
+const SMALL_REWARDS = [
+  { id: 'coffee', title: 'กาแฟดริปเชียงใหม่ฟรี 1 แก้ว', sub: 'ร้านกาแฟชุมชน · ตัวอย่างประมาณการ', cost: 100, icon: Coffee },
+  { id: 'craft', title: 'คูปองขนม / คราฟต์ชุมชนเชียงใหม่', sub: 'ร้านค้าท้องถิ่น · ตัวอย่างประมาณการ', cost: 150, icon: Gift },
+] as const;
+
+const ELEPHANT_KEYCHAIN_COST = 250;
+const BASE_CARRYOVER_POINTS = 100; // From previous stay in demo profile
+
 const MAX_ROOM_QTY = 2; // Room 204 = 2 guests
-const STORE = 'pordee-mvp-v2';
+const STORE = 'pordee-mvp-v3';
 const thb = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
 
 type AmenityId = (typeof AMENITIES)[number]['id'];
@@ -60,6 +68,8 @@ interface State {
   meals: Partial<Record<Day, string>>;
   day: Day;
   submitted: boolean;
+  redeemedIds: string[];
+  keepRaising: boolean;
   mode: DayMode;
   approved: string[];
   leftover: string;
@@ -81,6 +91,8 @@ const INITIAL: State = {
   meals: {},
   day: 1,
   submitted: false,
+  redeemedIds: [],
+  keepRaising: false,
   mode: 'festival',
   approved: [],
   leftover: '1.6',
@@ -124,6 +136,23 @@ export default function ProtoApp() {
   );
   const daysPicked = ([1, 2, 3] as Day[]).filter((d) => s.meals[d]).length;
   const growth = daysPicked as 0 | Day;
+  const earnedTripPoints = daysPicked * 50;
+  const spentPoints = s.redeemedIds.reduce((sum, id) => {
+    if (id === 'wooden-elephant') return sum + ELEPHANT_KEYCHAIN_COST;
+    const found = SMALL_REWARDS.find((r) => r.id === id);
+    return sum + (found?.cost ?? 0);
+  }, 0);
+  const availablePoints = Math.max(0, BASE_CARRYOVER_POINTS + earnedTripPoints - spentPoints);
+  const hasRedeemedElephant = s.redeemedIds.includes('wooden-elephant');
+
+  const redeemReward = (id: string, cost: number) => {
+    if (s.redeemedIds.includes(id) || availablePoints < cost) return;
+    set({ redeemedIds: [...s.redeemedIds, id], keepRaising: false });
+  };
+
+  const chooseKeepRaising = () => {
+    set({ keepRaising: true });
+  };
 
   const kitchen = useMemo(() => {
     const f = MODES[s.mode].factor;
@@ -216,7 +245,7 @@ export default function ProtoApp() {
             <div className="p-phone">
               <div className="p-phone-bar">
                 <div className="p-progress">
-                  {(['amenities', 'breakfast', 'checkout'] as const).map((st, i) => (
+                  {(['amenities', 'breakfast', 'checkout', 'rewards'] as const).map((st, i) => (
                     <span
                       key={st}
                       className={
@@ -224,7 +253,7 @@ export default function ProtoApp() {
                           ? 'done'
                           : st === s.step
                             ? 'on'
-                            : ['amenities', 'breakfast', 'checkout'].indexOf(s.step) > i
+                            : ['amenities', 'breakfast', 'checkout', 'rewards'].indexOf(s.step) > i
                               ? 'done'
                               : ''
                       }
@@ -397,11 +426,110 @@ export default function ProtoApp() {
                       <small>จากเศษไม้ของชุมชน · แนวคิดของรางวัลตัวอย่าง (ยังไม่ได้ยืนยันคู่ค้าจริง)</small>
                     </div>
                   </div>
-                  <button type="button" className="p-cta" onClick={() => set({ role: 'kitchen' })}>
-                    ดูฝั่งครัว & แม่บ้าน <ArrowRight size={18} />
+                  <button type="button" className="p-cta" onClick={() => set({ step: 'rewards' })}>
+                    จัดการแต้ม: แลกรางวัล / เลี้ยงช้างต่อ <ArrowRight size={18} />
                   </button>
-                  <button type="button" className="p-link" onClick={() => set({ step: 'breakfast' })}>
-                    ← แก้อาหารเช้า
+                  <button type="button" className="p-link" onClick={() => set({ role: 'kitchen' })}>
+                    ข้ามไปดูฝั่งครัว &amp; แม่บ้าน →
+                  </button>
+                </>
+              )}
+
+              {s.step === 'rewards' && (
+                <>
+                  <p className="p-eyebrow">จัดการแต้มน้องพอดี · ตัวอย่างในเดโม</p>
+                  <h1>ใช้แต้มแลก หรือเลี้ยงต่อ?</h1>
+
+                  <div className="p-pts-banner">
+                    <div>
+                      <span>แต้มสะสมของคุณ</span>
+                      <small>ทริปก่อน {BASE_CARRYOVER_POINTS} + ทริปนี้ +{earnedTripPoints} แต้ม</small>
+                    </div>
+                    <b className="num">{availablePoints} แต้ม</b>
+                  </div>
+
+                  {/* Option 1: Small local rewards */}
+                  <div className="p-prof-section">1. ใช้แต้มบางส่วนแลกรางวัลท้องถิ่น</div>
+                  <div className="p-redeem-list">
+                    {SMALL_REWARDS.map((r) => {
+                      const Icon = r.icon;
+                      const done = s.redeemedIds.includes(r.id);
+                      const can = availablePoints >= r.cost && !done;
+                      return (
+                        <div key={r.id} className={`p-redeem-row ${done ? 'done' : ''}`}>
+                          <div className="p-redeem-left">
+                            <Icon size={18} />
+                            <div>
+                              <b>{r.title}</b>
+                              <small>{r.sub}</small>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className={`p-redeem-btn ${done ? 'done' : ''}`}
+                            disabled={!can && !done}
+                            onClick={() => redeemReward(r.id, r.cost)}
+                          >
+                            {done ? 'แลกแล้ว ✓' : `${r.cost} แต้ม`}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Option 2: Spend all points for Wooden Elephant Keychain */}
+                  <div className="p-prof-section">2. ใช้แต้มทั้งหมดแลกพวงกุญแจช้างไม้</div>
+                  <div className={`p-choice-card gold ${hasRedeemedElephant ? 'done' : ''}`}>
+                    <div className="p-redeem-left">
+                      <Award size={22} />
+                      <div>
+                        <b>พวงกุญแจช้างไม้แกะสลักเชียงใหม่</b>
+                        <small>
+                          {hasRedeemedElephant
+                            ? 'แลกแล้ว ✓ รับของที่ระลึกที่ฟรอนต์ตอนเช็กเอาต์'
+                            : 'ใช้ 250 แต้มแลกรับตอนเช็กเอาต์ · งานไม้ชุมชนปลอดพลาสติก'}
+                        </small>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className={`p-redeem-btn gold ${hasRedeemedElephant ? 'done' : ''}`}
+                      disabled={!hasRedeemedElephant && availablePoints < ELEPHANT_KEYCHAIN_COST}
+                      onClick={() => redeemReward('wooden-elephant', ELEPHANT_KEYCHAIN_COST)}
+                    >
+                      {hasRedeemedElephant
+                        ? 'แลกแล้ว ✓'
+                        : availablePoints >= ELEPHANT_KEYCHAIN_COST
+                          ? `แลก ${ELEPHANT_KEYCHAIN_COST} แต้ม`
+                          : `ขาด ${ELEPHANT_KEYCHAIN_COST - availablePoints} แต้ม`}
+                    </button>
+                  </div>
+
+                  {/* Option 3: Keep raising Nong PorDee next trip */}
+                  <div className="p-prof-section">3. หรือเก็บแต้มไว้เลี้ยงน้องช้างต่อ</div>
+                  <button
+                    type="button"
+                    className={`p-choice-card keep ${s.keepRaising ? 'done' : ''}`}
+                    onClick={chooseKeepRaising}
+                  >
+                    <div className="p-redeem-left">
+                      <Heart size={20} />
+                      <div>
+                        <b>{s.keepRaising ? 'เก็บแต้มเลี้ยงน้องพอดีต่อทริปหน้าแล้ว ✓' : 'เก็บแต้มทั้งหมดไว้เลี้ยงน้องพอดีต่อ'}</b>
+                        <small>แต้ม {availablePoints} แต้มจะอยู่ต่อในโปรไฟล์ เพื่อเลี้ยงน้องช้างข้ามทริป</small>
+                      </div>
+                    </div>
+                  </button>
+
+                  <p className="p-muted" style={{ fontSize: 11.5, marginTop: 10 }}>
+                    แนวคิดระบบแต้มและรางวัลตัวอย่าง (ยังไม่ได้ยืนยันคู่ค้าหรือการส่งมอบจริง)
+                  </p>
+
+                  <button type="button" className="p-cta" onClick={() => set({ role: 'kitchen' })}>
+                    ดูฝั่งครัว &amp; แม่บ้าน <ArrowRight size={18} />
+                  </button>
+                  <button type="button" className="p-link" onClick={() => set({ step: 'profile' })}>
+                    ดูแต้มและคูปองในโปรไฟล์ →
                   </button>
                 </>
               )}
@@ -431,8 +559,8 @@ export default function ProtoApp() {
                       <span>งดพลาสติกสะสม</span>
                     </div>
                     <div>
-                      <b className="num">{daysPicked + 2} วัน</b>
-                      <span>บอกเมนูอาหาร</span>
+                      <b className="num">{availablePoints}</b>
+                      <span>แต้มน้องพอดี</span>
                     </div>
                     <div>
                       <b className="num">{thb(voucher)}</b>
@@ -499,8 +627,12 @@ export default function ProtoApp() {
                     </div>
                   </div>
 
-                  <button type="button" className="p-cta" onClick={() => set({ step: 'amenities' })}>
-                    <ArrowLeft size={17} /> กลับไปจัดการทริปนี้
+                  <button type="button" className="p-cta" onClick={() => set({ step: 'rewards' })}>
+                    แลกแต้ม ({availablePoints}) / เลี้ยงน้องต่อ <ArrowRight size={17} />
+                  </button>
+                  <button type="button" className="p-link" onClick={() => set({ step: 'amenities' })}>
+                    <ArrowLeft size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+                    กลับไปจัดการทริปนี้
                   </button>
                 </>
               )}
