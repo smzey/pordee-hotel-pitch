@@ -261,6 +261,118 @@
   border-color: var(--p-green);
 }
 
+/* Grab-style amenity quantity stepper */
+.p-quick-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.p-quick-row button {
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--p-line);
+  background: #faf7f0;
+  color: var(--p-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: all 0.14s ease;
+}
+
+.p-quick-row button.on {
+  background: var(--p-emerald);
+  border-color: var(--p-emerald);
+  color: #fff;
+}
+
+.p-qty-row {
+  gap: 12px;
+  padding: 13px 2px;
+}
+
+.p-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.p-row-info span {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.p-row-info small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p-muted);
+}
+
+.p-row-info small.saved {
+  color: var(--p-green-lip);
+  font-weight: 700;
+}
+
+.p-grab-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f3efe6;
+  border: 1.5px solid var(--p-line);
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.p-grab-qty.saved {
+  background: #eefbe4;
+  border-color: #bfe89e;
+}
+
+.p-grab-qty b {
+  min-width: 22px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--p-ink);
+}
+
+.p-qbtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: #ffffff;
+  color: var(--p-ink);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 3px rgba(14, 34, 26, 0.12);
+  transition: transform 0.1s ease, background-color 0.12s ease;
+}
+
+.p-qbtn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.p-qbtn.plus {
+  background: var(--p-emerald);
+  color: #ffffff;
+}
+
+.p-grab-qty.saved .p-qbtn.plus {
+  background: var(--p-green);
+  color: #0d2118;
+}
+
+.p-qbtn:disabled {
+  opacity: 0.32;
+  cursor: default;
+  box-shadow: none;
+}
+
 .p-voucher {
   margin-top: 16px;
   padding: 14px 16px;

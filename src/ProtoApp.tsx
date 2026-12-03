@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, ChefHat, LineChart, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
+import { ArrowRight, Check, ChefHat, LineChart, Minus, Plus, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 import { ForecastGraph } from './components/ForecastGraph';
 
 /*
@@ -41,13 +41,17 @@ const EXPIRING = [
   { id: 'milk', item: 'นมสด 3 ลิตร', left: 'เหลือ 30 ชม.', menu: 'แพนเค้กนมสด' },
 ];
 
-const STORE = 'pordee-mvp-v1';
+const MAX_ROOM_QTY = 2; // Room 204 = 2 guests
+const STORE = 'pordee-mvp-v2';
 const thb = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
+
+type AmenityId = (typeof AMENITIES)[number]['id'];
 
 interface State {
   role: Role;
   step: GuestStep;
-  skipped: string[];
+  /** Grab-style quantity needed by Room 204 (0..2; default 2 = hotel standard, reducing = opt-out) */
+  needQty: Record<AmenityId, number>;
   meals: Partial<Record<Day, string>>;
   day: Day;
   submitted: boolean;
@@ -58,10 +62,17 @@ interface State {
   size: HotelSize;
 }
 
+const DEFAULT_NEED: Record<AmenityId, number> = {
+  toothbrush: 0,
+  slippers: 1,
+  showercap: 2,
+  bottle: 0,
+};
+
 const INITIAL: State = {
   role: 'guest',
   step: 'amenities',
-  skipped: [],
+  needQty: DEFAULT_NEED,
   meals: {},
   day: 1,
   submitted: false,
@@ -75,7 +86,13 @@ const INITIAL: State = {
 function load(): State {
   try {
     const raw = localStorage.getItem(STORE);
-    return raw ? { ...INITIAL, ...JSON.parse(raw) } : INITIAL;
+    if (!raw) return INITIAL;
+    const parsed = JSON.parse(raw);
+    return {
+      ...INITIAL,
+      ...parsed,
+      needQty: { ...DEFAULT_NEED, ...(parsed.needQty ?? {}) },
+    };
   } catch {
     return INITIAL;
   }
@@ -94,7 +111,12 @@ export default function ProtoApp() {
   }, [s.role, s.step]);
 
   // ---------- derived numbers (same rule-based model as the pitch app) ----------
-  const voucher = AMENITIES.filter((a) => s.skipped.includes(a.id)).reduce((t, a) => t + a.value, 0);
+  const skippedByAmenity = (id: AmenityId) => Math.max(0, MAX_ROOM_QTY - (s.needQty[id] ?? MAX_ROOM_QTY));
+  const totalRoomSkipped = AMENITIES.reduce((sum, a) => sum + skippedByAmenity(a.id), 0);
+  const voucher = AMENITIES.reduce(
+    (sum, a) => sum + Math.round((skippedByAmenity(a.id) / MAX_ROOM_QTY) * a.value),
+    0
+  );
   const daysPicked = ([1, 2, 3] as Day[]).filter((d) => s.meals[d]).length;
   const growth = Math.max(1, daysPicked) as Day;
 
@@ -107,14 +129,14 @@ export default function ProtoApp() {
     const covers = Math.round(60 * f);
     const plates = DISHES.map((d) => ({ ...d, n: Math.round(covers * d.share) + (s.submitted && s.meals[1] === d.id ? 1 : 0) }));
     const kits = AMENITIES.map((a) => {
-      // room 204 = 2 guests → 2 kits per opted-out item (sums to skippedItems below)
-      const skip = a.base + (s.submitted && s.skipped.includes(a.id) ? 2 : 0);
+      const roomSkip = s.submitted ? Math.max(0, MAX_ROOM_QTY - (s.needQty[a.id] ?? MAX_ROOM_QTY)) : 0;
+      const skip = a.base + roomSkip;
       return { ...a, skip, place: 45 - skip };
     });
-    const skippedItems = 56 + (s.submitted ? s.skipped.length * 2 : 0);
+    const skippedItems = 56 + (s.submitted ? totalRoomSkipped : 0);
     const dailyThb = Math.round(avoidedKg * 135 + skippedItems * 13);
     return { baselineKg, prepKg, avoidedKg, covers, plates, kits, skippedItems, dailyThb };
-  }, [s.mode, s.calibrated, s.submitted, s.skipped, s.meals]);
+  }, [s.mode, s.calibrated, s.submitted, s.needQty, s.meals, totalRoomSkipped]);
 
   const biz = useMemo(() => {
     const k = s.size / 45;
@@ -125,8 +147,17 @@ export default function ProtoApp() {
   }, [s.size]);
 
   // ---------- guest actions ----------
-  const toggleAmenity = (id: string) =>
-    set({ skipped: s.skipped.includes(id) ? s.skipped.filter((x) => x !== id) : [...s.skipped, id] });
+  const stepAmenityQty = (id: AmenityId, delta: number) =>
+    setS((p) => {
+      const curr = p.needQty[id] ?? MAX_ROOM_QTY;
+      const next = Math.max(0, Math.min(MAX_ROOM_QTY, curr + delta));
+      return { ...p, needQty: { ...p.needQty, [id]: next } };
+    });
+
+  const setAllAmenities = (qty: number) =>
+    set({
+      needQty: { toothbrush: qty, slippers: qty, showercap: qty, bottle: qty },
+    });
 
   const pickDish = (id: string) => {
     const meals = { ...s.meals, [s.day]: id };
@@ -179,24 +210,73 @@ export default function ProtoApp() {
 
               {s.step === 'amenities' && (
                 <>
-                  <p className="p-eyebrow">ก่อนเข้าพัก · ห้อง 204 · 3 คืน</p>
-                  <h1>งดของใช้ที่ไม่ต้องการ</h1>
-                  <p className="p-muted">ลิงก์นี้มาจากอีเมลยืนยันการจอง · ไม่ต้องโหลดแอป</p>
+                  <p className="p-eyebrow">ก่อนเข้าพัก · ห้อง 204 · 2 ท่าน · 3 คืน</p>
+                  <h1>เลือกจำนวนของใช้ที่ต้องการ</h1>
+                  <p className="p-muted">ปกติห้องจัดให้อย่างละ 2 ชุด · กด − เพื่อลดชิ้นที่ไม่ใช้และรับส่วนลด</p>
+
+                  <div className="p-quick-row">
+                    <button
+                      type="button"
+                      className={totalRoomSkipped === AMENITIES.length * MAX_ROOM_QTY ? 'on' : ''}
+                      onClick={() => setAllAmenities(0)}
+                    >
+                      งดรับทั้งหมด (0 ชุด)
+                    </button>
+                    <button
+                      type="button"
+                      className={totalRoomSkipped === 0 ? 'on' : ''}
+                      onClick={() => setAllAmenities(MAX_ROOM_QTY)}
+                    >
+                      รับครบมาตรฐาน (2 ชุด)
+                    </button>
+                  </div>
+
                   <div className="p-list">
                     {AMENITIES.map((a) => {
-                      const on = s.skipped.includes(a.id);
+                      const need = s.needQty[a.id] ?? MAX_ROOM_QTY;
+                      const skipped = MAX_ROOM_QTY - need;
+                      const itemCredit = Math.round((skipped / MAX_ROOM_QTY) * a.value);
                       return (
-                        <button key={a.id} type="button" className={`p-row ${on ? 'on' : ''}`} onClick={() => toggleAmenity(a.id)}>
-                          <span>{a.title}</span>
-                          <span className="p-check">{on && <Check size={16} strokeWidth={3} />}</span>
-                        </button>
+                        <div key={a.id} className={`p-row p-qty-row ${skipped > 0 ? 'on' : ''}`}>
+                          <div className="p-row-info">
+                            <span>{a.title}</span>
+                            <small className={skipped > 0 ? 'saved' : ''}>
+                              {skipped === 0
+                                ? `รับครบมาตรฐาน ${MAX_ROOM_QTY} ชุด`
+                                : need === 0
+                                  ? `งดรับทั้ง ${MAX_ROOM_QTY} ชุด · ลด ${thb(itemCredit)}`
+                                  : `รับ ${need} · งดรับ ${skipped} ชุด · ลด ${thb(itemCredit)}`}
+                            </small>
+                          </div>
+                          <div className={`p-grab-qty ${skipped > 0 ? 'saved' : ''}`} role="group" aria-label={`จำนวน ${a.title}`}>
+                            <button
+                              type="button"
+                              className="p-qbtn"
+                              disabled={need <= 0}
+                              aria-label={`ลดจำนวน ${a.title}`}
+                              onClick={() => stepAmenityQty(a.id, -1)}
+                            >
+                              <Minus size={14} strokeWidth={3} />
+                            </button>
+                            <b className="num">{need}</b>
+                            <button
+                              type="button"
+                              className="p-qbtn plus"
+                              disabled={need >= MAX_ROOM_QTY}
+                              aria-label={`เพิ่มจำนวน ${a.title}`}
+                              onClick={() => stepAmenityQty(a.id, 1)}
+                            >
+                              <Plus size={14} strokeWidth={3} />
+                            </button>
+                          </div>
+                        </div>
                       );
                     })}
                   </div>
                   <div className="p-voucher">
                     <div>
                       ส่วนลดเข้าพักครั้งถัดไป
-                      <small>ตัวอย่าง · ประมาณการ</small>
+                      <small>งดรับ {totalRoomSkipped} / {AMENITIES.length * MAX_ROOM_QTY} ชิ้น · ตัวอย่างประมาณการ</small>
                     </div>
                     <b className="num">{thb(voucher)}</b>
                   </div>
@@ -258,7 +338,7 @@ export default function ProtoApp() {
                     </div>
                     <div>
                       <span>งดของใช้</span>
-                      <b>{s.skipped.length} รายการ</b>
+                      <b className="num">{totalRoomSkipped} ชิ้น</b>
                     </div>
                     <div>
                       <span>ส่วนลดครั้งถัดไป</span>
