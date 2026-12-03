@@ -10,6 +10,7 @@ import {
   Tag,
 } from 'lucide-react';
 import { ElephantMascot } from './components/ElephantMascot';
+import { ForecastGraph } from './components/ForecastGraph';
 
 type Step = 1 | 2 | 3 | 4;
 type PhoneTab = 'amenities' | 'daily-food';
@@ -686,18 +687,13 @@ export default function App() {
                 </div>
 
                 <div className="dark-bar-block">
-                  <div className="dark-bar-head">
-                    <span>สมมติฐานเตรียมอาหารเดิม {kitchenMetrics.baselinePrepKg} kg</span>
-                    <span className="num" style={{ color: '#58cc02' }}>
-                      Rule-Based scenario {kitchenMetrics.pordeePrepKg} kg
-                    </span>
-                  </div>
-                  <div className="dark-bar-track">
-                    <div
-                      className="dark-bar-fill green"
-                      style={{ width: `${(kitchenMetrics.pordeePrepKg / kitchenMetrics.baselinePrepKg) * 100}%` }}
-                    />
-                  </div>
+                  <ForecastGraph
+                    dayMode={dayMode}
+                    calibrated={calibrated}
+                    guestSubmitted={guestSubmitted}
+                    baselineKg={kitchenMetrics.baselinePrepKg}
+                    pordeeKg={kitchenMetrics.pordeePrepKg}
+                  />
                   <div style={{ fontSize: 12.5, color: 'var(--dark-muted)', marginTop: 6 }}>
                     ประมาณการจากเมนูที่เลือกและกฎตัวอย่าง · ครัวตรวจสอบก่อนตัดสินใจ
                   </div>
